@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BudgetQuest — LEGER Isabelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F2EC;--bg2:#EDEAE2;--white:#fff;
+  --border:#D8D4CC;--border2:#C4BFB5;
+  --text:#1A1814;--text2:#5C5850;--text3:#9A9590;
+  --purple:#5B4FD4;--pl:#EAE8FA;
+  --green:#1A7A54;--gl:#E2F3EB;
+  --red:#C0392B;--rl:#FAEAE8;
+  --amber:#C07A12;--al:#FDF0DC;
+  --blue:#1B5FA8;--bl:#E3EEF9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:800}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:260px;flex-shrink:0;background:#1A1814;color:#fff;padding:1.5rem;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{flex:1;padding:2.5rem 3rem;max-width:880px}
+
+/* ── SIDEBAR ── */
+.sb-logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:1px solid rgba(255,255,255,.1);letter-spacing:.04em}
+.sb-logo span{color:#A59CF8}
+.sni{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:2px}
+.sni.active{background:rgba(165,156,248,.18)}
+.sni.done{opacity:.65}
+.sni.locked{opacity:.28}
+.sni-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;font-family:'Syne',sans-serif}
+.sni.active .sni-num{background:#A59CF8;color:#1A1814}
+.sni.done .sni-num{background:#1A7A54;color:#fff}
+.sni.locked .sni-num{background:rgba(255,255,255,.1);color:rgba(255,255,255,.4)}
+.sni-label{font-size:12px;color:rgba(255,255,255,.75);line-height:1.3}
+.sni.active .sni-label{color:#fff;font-weight:500}
+.sb-card{margin-top:1.25rem;padding:.875rem;background:rgba(255,255,255,.07);border-radius:8px;border:1px solid rgba(255,255,255,.08);display:none}
+.sb-card.on{display:block}
+.sb-card-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:800}
+.sb-card-job{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+.sb-card-sal{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#A59CF8;margin-top:6px}
+.sb-budget{font-size:10px;color:rgba(255,255,255,.45);margin-top:.625rem;padding-top:.625rem;border-top:1px solid rgba(255,255,255,.08);display:none}
+.sb-budget-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff;margin-top:2px}
+.sb-timer{margin-top:auto;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.1);text-align:center}
+.timer-lbl{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.timer-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#A59CF8;letter-spacing:.04em}
+.sb-score{margin-top:.75rem;text-align:center;display:none}
+.sb-score-lbl{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em}
+.sb-score-val{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#A59CF8;margin-top:2px}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:.875rem}
+
+/* ── HEADER ── */
+.sh{margin-bottom:2rem}
+.sh-eye{font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem}
+.sh-title{font-size:26px;line-height:1.2;margin-bottom:.75rem}
+.sh-desc{font-size:14px;color:var(--text2);max-width:620px;line-height:1.8}
+
+/* ── NARRATIVE ── */
+.narr{background:#1A1814;border-radius:12px;padding:1.5rem 2rem;margin-bottom:1.5rem;color:#fff}
+.narr-eye{font-size:10px;color:#A59CF8;text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin-bottom:.5rem}
+.narr-text{font-size:14px;color:rgba(255,255,255,.8);line-height:1.85}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;border-radius:8px;border:none;cursor:pointer;transition:transform .15s,opacity .15s;text-decoration:none}
+.btn:hover{transform:translateY(-1px);opacity:.9}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--purple);color:#fff}
+.btn-s{background:var(--white);color:var(--text);border:1px solid var(--border2)}
+.btn-g{background:var(--green);color:#fff}
+.btn-lg{padding:14px 30px;font-size:15px}
+.btn:disabled{opacity:.35;pointer-events:none;transform:none}
+.flex-end{display:flex;justify-content:flex-end;gap:10px;margin-top:1.5rem}
+
+/* ── ALERTS ── */
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;line-height:1.65;margin:.75rem 0}
+.a-ok{background:var(--gl);color:#0F5038;border-left:3px solid var(--green)}
+.a-err{background:var(--rl);color:#8B2419;border-left:3px solid var(--red)}
+.a-warn{background:var(--al);color:#7A4D0A;border-left:3px solid var(--amber)}
+.a-info{background:var(--bl);color:#0F3F6F;border-left:3px solid var(--blue)}
+.a-pur{background:var(--pl);color:#3A2F9A;border-left:3px solid var(--purple)}
+
+/* ── PILLS ── */
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;font-family:'Syne',sans-serif}
+.pp{background:var(--pl);color:var(--purple)}
+.pg{background:var(--gl);color:var(--green)}
+.pr{background:var(--rl);color:var(--red)}
+.pa{background:var(--al);color:var(--amber)}
+
+/* ── PROGRESS BAR ── */
+.pbar-bg{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden;margin:4px 0}
+.pbar-fill{height:100%;border-radius:4px;transition:width .4s}
+.bar-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:3px}
+
+/* ── STAT BOXES ── */
+.sg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.sg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:1rem 0}
+.sg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.sbox{background:var(--bg);border-radius:8px;padding:.875rem 1rem}
+.slbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.sval{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;margin-top:4px}
+
+/* ── SCREEN 0 ── */
+.hero{background:#1A1814;border-radius:16px;padding:3rem;color:#fff;margin-bottom:2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:260px;height:260px;border-radius:50%;background:rgba(165,156,248,.08)}
+.hero-eye{font-size:11px;color:#A59CF8;text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin-bottom:1rem}
+.hero h1{font-size:34px;line-height:1.15;margin-bottom:1.25rem;position:relative}
+.hero h1 em{color:#A59CF8;font-style:normal}
+.hero p{font-size:14px;color:rgba(255,255,255,.72);max-width:520px;line-height:1.85;margin-bottom:2rem}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:2rem}
+.chip{padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.16);font-size:11px;color:rgba(255,255,255,.7);font-weight:500}
+.etapes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:1.5rem}
+.etape-box{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.etape-num{font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+.etape-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;margin-bottom:.25rem}
+.etape-desc{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* ── PERSO GRID ── */
+.perso-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.25rem 0}
+.pc{background:var(--white);border:2px solid var(--border);border-radius:12px;padding:1.25rem;cursor:pointer;transition:all .2s;position:relative}
+.pc:hover{border-color:#B8B3EE;transform:translateY(-2px)}
+.pc.sel{border-color:var(--purple);background:var(--pl)}
+.pc-av{width:42px;height:42px;border-radius:50%;background:var(--pl);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--purple);margin-bottom:.75rem}
+.pc.sel .pc-av{background:var(--purple);color:#fff}
+.pc-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:2px}
+.pc-job{font-size:12px;color:var(--text2)}
+.pc-ctrat{font-size:11px;color:var(--text3);margin-bottom:.75rem}
+.pc-sal{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;color:var(--purple)}
+.pc-sal small{font-size:12px;font-weight:400;color:var(--text3)}
+.pc-check{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--purple);display:none;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800}
+.pc.sel .pc-check{display:flex}
+
+/* ── APPART GRID ── */
+.ag{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1.25rem 0}
+.ac{background:var(--white);border:2px solid var(--border);border-radius:12px;padding:1.25rem;cursor:pointer;transition:all .2s}
+.ac:hover:not(.locked){border-color:#5DCAA5;transform:translateY(-2px)}
+.ac.sel{border-color:var(--green);background:var(--gl)}
+.ac.locked{opacity:.38;cursor:not-allowed}
+.ac-ico{font-size:24px;margin-bottom:.5rem}
+.ac-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:3px}
+.ac-desc{font-size:12px;color:var(--text2);margin-bottom:.75rem;line-height:1.5}
+.ac-loyer{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;color:var(--green)}
+.ac-loyer small{font-size:12px;font-weight:400;color:var(--text3)}
+.ac-pct{font-size:11px;margin-top:4px}
+
+/* ── BUDGET STICKY ── */
+.bst{position:sticky;top:0;z-index:20;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem}
+.bst-grid{display:grid;grid-template-columns:repeat(4,1fr) 2fr;gap:.75rem;align-items:center}
+.bst-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.bst-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-top:2px}
+
+/* ── DEP TABLE ── */
+.dep-wrap{overflow-x:auto}
+.dep-tbl{width:100%;border-collapse:collapse;min-width:720px}
+.dep-tbl th{font-family:'Syne',sans-serif;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);padding:0 10px 10px;text-align:left;border-bottom:1px solid var(--border)}
+.dep-tbl th:last-child{text-align:center}
+.dr{border-bottom:1px solid var(--border)}
+.dr:last-child{border:none}
+.dr.inc{background:#F3FAF6}
+.dr td{padding:9px 10px;vertical-align:middle}
+.dep-nm{font-size:13px;font-weight:500}
+.dep-hint{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4}
+.dep-px{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--text2)}
+.cat-btns{display:flex;gap:3px;flex-wrap:wrap}
+.cb{font-size:10px;font-weight:800;padding:4px 8px;border-radius:20px;border:1px solid var(--border2);cursor:pointer;background:transparent;color:var(--text3);font-family:'Syne',sans-serif;transition:all .15s;white-space:nowrap}
+.cb.ci{background:var(--gl);color:var(--green);border-color:#5DCAA5}
+.cb.cu{background:var(--bl);color:var(--blue);border-color:#85B7EB}
+.cb.cs{background:var(--rl);color:var(--red);border-color:#F09595}
+.justif-wrap textarea{width:100%;font-size:12px;border:1px solid var(--border);border-radius:8px;padding:7px 9px;resize:none;height:58px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
+.justif-wrap textarea:focus{outline:none;border-color:var(--purple)}
+.wc{font-size:10px;text-align:right;margin-top:2px;color:var(--text3)}
+.wc.ok{color:var(--green);font-weight:600}
+.tog{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);background:transparent;cursor:pointer;transition:all .15s;margin:0 auto;font-size:13px;color:var(--text3);font-weight:800}
+.tog.on{background:var(--green);border-color:var(--green);color:#fff}
+.tog:disabled{opacity:.3;pointer-events:none}
+
+/* ── QUIZ ── */
+.quiz-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:.875rem}
+.quiz-q{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:1rem;line-height:1.4}
+.quiz-opts{display:flex;flex-direction:column;gap:7px}
+.qo{display:flex;align-items:center;gap:12px;padding:11px 15px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;font-size:13px}
+.qo:hover:not(.disabled){border-color:#B8B3EE;background:var(--pl)}
+.qo.correct{border-color:var(--green);background:var(--gl);color:#0F5038}
+.qo.wrong{border-color:var(--red);background:var(--rl);color:#8B2419}
+.qo.disabled{pointer-events:none}
+.qo-dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0}
+.qo.correct .qo-dot{background:var(--green);border-color:var(--green)}
+.qo.wrong .qo-dot{background:var(--red);border-color:var(--red)}
+
+/* ── DIALOGUE ── */
+.dial-scene{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.dial-msg{display:flex;gap:12px;margin-bottom:1rem;align-items:flex-start}
+.dial-msg.r{flex-direction:row-reverse}
+.dial-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;font-family:'Syne',sans-serif}
+.dial-bubble{max-width:78%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.65}
+.dial-msg .dial-bubble{background:var(--bg2);border-bottom-left-radius:4px}
+.dial-msg.r .dial-bubble{background:var(--purple);color:#fff;border-bottom-left-radius:12px;border-bottom-right-radius:4px}
+.dial-who{font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.dial-msg.r .dial-who{text-align:right}
+.dial-choice{padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:8px;transition:all .15s;background:var(--white)}
+.dial-choice:hover:not(.locked){border-color:var(--purple);background:var(--pl)}
+.dial-choice.chosen{border-color:var(--purple);background:var(--pl)}
+.dial-choice.locked{opacity:.4;pointer-events:none}
+.dial-choice-impact{font-size:11px;margin-top:4px;font-weight:600}
+.ev-choices .dial-choice.ok{border-color:var(--green);background:var(--gl)}
+.ev-choices .dial-choice.warn{border-color:var(--amber);background:var(--al)}
+
+/* ── EVENEMENT ── */
+.ev-draw-btn{width:100%;padding:22px;background:#1A1814;color:#fff;border:2px dashed rgba(255,255,255,.22);border-radius:12px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:.03em}
+.ev-draw-btn:hover{border-color:#A59CF8;background:#2A2820}
+.ev-box{background:#1A1814;border-radius:16px;padding:2.5rem;text-align:center;color:#fff;margin:1.5rem 0}
+.ev-ico{font-size:50px;margin-bottom:1rem}
+.ev-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:.5rem}
+.ev-mont{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:#F5A5A0;margin:.5rem 0}
+.ev-desc{font-size:13px;color:rgba(255,255,255,.72);max-width:400px;margin:0 auto;line-height:1.7}
+
+/* ── SIMULATEUR ── */
+.sim-row{display:flex;align-items:center;gap:14px;margin-bottom:1.25rem}
+.sim-row label{font-size:13px;color:var(--text2);min-width:180px;font-weight:500}
+.sim-row input[type=range]{flex:1;accent-color:var(--purple)}
+.sim-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;min-width:80px;text-align:right;color:var(--purple)}
+.sim-result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1.25rem}
+.sim-rbox{background:var(--bg);border-radius:8px;padding:1rem;text-align:center}
+.sim-rlbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.sim-rval{font-family:'Syne',sans-serif;font-size:22px;font-weight:800}
+.sim-chart{margin-top:1.25rem;background:var(--bg);border-radius:8px;padding:1rem;height:160px;position:relative}
+.sim-bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-bottom:8px}
+.sim-bar{flex:1;border-radius:3px 3px 0 0;transition:height .4s;min-width:6px;background:var(--purple);opacity:.65}
+.sim-bar.last{opacity:1;background:var(--green)}
+.sim-axis{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}
+
+/* ── JOURNAL ── */
+.jblock{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:.875rem}
+.jblock h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:.75rem;color:var(--purple)}
+.jblock .jlbl{font-size:13px;color:var(--text2);margin-bottom:8px;line-height:1.7}
+.jblock textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg);resize:vertical;min-height:90px;line-height:1.65}
+.jblock textarea:focus{outline:none;border-color:var(--purple)}
+.j-wc{font-size:10px;text-align:right;margin-top:3px;color:var(--text3)}
+.j-wc.ok{color:var(--green);font-weight:600}
+
+/* ── REFL ── */
+.refl-q{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:.875rem}
+.refl-q h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:.5rem;color:var(--purple)}
+.refl-q p{font-size:13px;color:var(--text2);margin-bottom:.75rem;line-height:1.7}
+.refl-q textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg);resize:vertical;min-height:80px;line-height:1.65}
+.refl-q textarea:focus{outline:none;border-color:var(--purple)}
+.r-wc{font-size:10px;text-align:right;margin-top:3px;color:var(--text3)}
+.r-wc.ok{color:var(--green);font-weight:600}
+
+/* ── BILAN ── */
+.bilan-hero{border-radius:14px;padding:1.75rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.75rem}
+.bilan-hero.ok{background:var(--gl);border:1px solid #5DCAA5}
+.bilan-hero.warn{background:var(--al);border:1px solid #EF9F27}
+.bilan-hero.err{background:var(--rl);border:1px solid #F09595}
+.bv-ico{font-size:50px;flex-shrink:0}
+.bv-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:.4rem}
+.bv-desc{font-size:14px;line-height:1.75}
+.btbl{width:100%;border-collapse:collapse}
+.btbl td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.btbl tr:last-child td{border:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:800}
+.btbl td:last-child{text-align:right;font-family:'Syne',sans-serif;font-weight:800}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.citem{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.citem:last-child{border:none}
+.cico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.ct{font-size:13px;font-weight:600;margin-bottom:3px}
+.cd{font-size:12px;color:var(--text2);line-height:1.6}
+.obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem}
+.obj-b{background:var(--bg);border-radius:8px;padding:.875rem}
+.obj-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:4px}
+.obj-val{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:2px}
+.obj-desc{font-size:11px;color:var(--text2)}
+
+/* ── RULE BOX ── */
+.rule-box{background:var(--al);border:1px solid #EF9F27;border-radius:8px;padding:10px 14px;font-size:13px;color:#7A4D0A;margin-bottom:1rem}
+
+/* ── PRINT ── */
+@media print{
+  .sidebar,.btn,.no-print{display:none!important}
+  .shell{display:block}
+  .main{padding:1rem;max-width:100%}
+  .screen{display:block!important;margin-bottom:2rem}
+  body{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">Budget<span>Quest</span></div>
+  <div id="stepNav">
+    <div class="sni active" id="nav0"><div class="sni-num">0</div><div class="sni-label">Accueil</div></div>
+    <div class="sni locked" id="nav1"><div class="sni-num">1</div><div class="sni-label">Mon personnage</div></div>
+    <div class="sni locked" id="nav2"><div class="sni-num">2</div><div class="sni-label">Mini-dialogue</div></div>
+    <div class="sni locked" id="nav3"><div class="sni-num">3</div><div class="sni-label">Mon logement</div></div>
+    <div class="sni locked" id="nav4"><div class="sni-num">4</div><div class="sni-label">Mes dépenses</div></div>
+    <div class="sni locked" id="nav5"><div class="sni-num">5</div><div class="sni-label">Réflexion dépenses</div></div>
+    <div class="sni locked" id="nav6"><div class="sni-num">6</div><div class="sni-label">Quiz notions (6 Q)</div></div>
+    <div class="sni locked" id="nav7"><div class="sni-num">7</div><div class="sni-label">Le coup dur</div></div>
+    <div class="sni locked" id="nav8"><div class="sni-num">8</div><div class="sni-label">Décision</div></div>
+    <div class="sni locked" id="nav9"><div class="sni-num">9</div><div class="sni-label">Quiz imprévus (4 Q)</div></div>
+    <div class="sni locked" id="nav10"><div class="sni-num">10</div><div class="sni-label">Simulateur épargne</div></div>
+    <div class="sni locked" id="nav11"><div class="sni-num">11</div><div class="sni-label">Journal de bord</div></div>
+    <div class="sni locked" id="nav12"><div class="sni-num">★</div><div class="sni-label">Bilan final</div></div>
+  </div>
+  <div class="sb-card" id="sbCard">
+    <div class="sb-card-name" id="sbName"></div>
+    <div class="sb-card-job" id="sbJob"></div>
+    <div class="sb-card-sal" id="sbSal"></div>
+    <div class="sb-budget" id="sbBudget">
+      Budget après loyer
+      <div class="sb-budget-val" id="sbBudgetVal"></div>
+    </div>
+  </div>
+  <div class="sb-score" id="sbScoreBox">
+    <div class="sb-score-lbl">Score quiz</div>
+    <div class="sb-score-val" id="sbScoreVal">0 / 10</div>
+  </div>
+  <div class="sb-timer">
+    <div class="timer-lbl">Temps de jeu</div>
+    <div class="timer-val" id="timerVal">00:00</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- S0: ACCUEIL -->
+<section class="screen active" id="s0">
+  <div class="hero">
+    <div class="hero-eye">LEGER Isabelle — Éco-Gestion</div>
+    <h1>Bienvenue chez toi…<br><em>si tu peux te le permettre !</em></h1>
+    <p>Tu viens d'avoir 18 ans. Tu quittes le domicile familial. Mission : gérer ton budget pendant 1 mois complet avec ton premier salaire. Chaque décision compte. Chaque euro aussi.</p>
+    <div class="chips">
+      <div class="chip">Jeu de rôle individuel</div>
+      <div class="chip">Environ 1h de jeu</div>
+      <div class="chip">12 étapes</div>
+      <div class="chip">Mini-dialogues</div>
+      <div class="chip">Simulateur épargne</div>
+      <div class="chip">Bilan imprimable</div>
+    </div>
+    <button class="btn btn-p btn-lg" id="btnStart">Commencer l'aventure →</button>
+  </div>
+  <div class="etapes-grid">
+    <div class="etape-box"><div class="etape-num">Étapes 1–3 · ~15 min</div><div class="etape-title">Mise en situation</div><div class="etape-desc">Personnage, mini-dialogue avec ta mère, choix du logement.</div></div>
+    <div class="etape-box"><div class="etape-num">Étapes 4–6 · ~20 min</div><div class="etape-title">Budget mensuel</div><div class="etape-desc">20 dépenses à classer et justifier, réflexion guidée, quiz notions.</div></div>
+    <div class="etape-box"><div class="etape-num">Étapes 7–9 · ~10 min</div><div class="etape-title">Le coup dur</div><div class="etape-desc">Événement imprévu, dialogue de décision, quiz sur les imprévus.</div></div>
+    <div class="etape-box"><div class="etape-num">Étapes 10–12 · ~15 min</div><div class="etape-title">Bilan et épargne</div><div class="etape-desc">Simulateur d'épargne interactif, journal de bord, bilan imprimable.</div></div>
+  </div>
+</section>
+
+<!-- S1: PERSONNAGE -->
+<section class="screen" id="s1">
+  <div class="narr">
+    <div class="narr-eye">Mise en situation — 1er septembre</div>
+    <div class="narr-text">Tu viens d'obtenir ton contrat. Ta mère t'a aidé à faire tes cartons. Les clés sont dans ta poche. Il ne te reste plus qu'à <strong>gérer ton premier mois en autonomie financière totale</strong>. Qui es-tu ?</div>
+  </div>
+  <div class="sh">
+    <div class="sh-eye">Étape 1 sur 12</div>
+    <h2 class="sh-title">Choisis ton personnage</h2>
+    <p class="sh-desc">Lis chaque fiche avant de choisir. Ton salaire va déterminer tout le reste du jeu.</p>
+  </div>
+  <div class="perso-grid" id="persoGrid"></div>
+  <div id="persoInfo"></div>
+  <div class="flex-end">
+    <button class="btn btn-p" id="btnP1" disabled>Valider et continuer →</button>
+  </div>
+</section>
+
+<!-- S2: DIALOGUE DEPART -->
+<section class="screen" id="s2">
+  <div class="sh">
+    <div class="sh-eye">Étape 2 sur 12 · Mini-dialogue</div>
+    <h2 class="sh-title">La conversation avec ta mère</h2>
+    <p class="sh-desc">Avant de partir, ta mère veut s'assurer que tu es prête(e). <strong>Ta réponse aura des conséquences sur ton budget de départ.</strong></p>
+  </div>
+  <div id="dial1Wrap"></div>
+  <div id="dial1Consequence" style="display:none"></div>
+  <div class="flex-end" id="dial1Next" style="display:none">
+    <button class="btn btn-p" id="btnP2">Continuer vers le logement →</button>
+  </div>
+</section>
+
+<!-- S3: LOGEMENT -->
+<section class="screen" id="s3">
+  <div class="narr" id="narrAppart">
+    <div class="narr-eye">Semaine 1</div>
+    <div class="narr-text">Tu dois trouver un logement rapidement. La règle que ta mère t'a rappelée : <strong>le loyer ne doit pas dépasser 35% de ton salaire net.</strong></div>
+  </div>
+  <div class="sh">
+    <div class="sh-eye">Étape 3 sur 12</div>
+    <h2 class="sh-title">Choisis ton logement</h2>
+    <p class="sh-desc" id="apIntro"></p>
+  </div>
+  <div class="rule-box">Règle des 35% : le loyer ne doit pas dépasser 35% du salaire net mensuel. Les logements grisés sont hors de ta portée.</div>
+  <div class="ag" id="appartGrid"></div>
+  <div id="appartInfo"></div>
+  <div class="flex-end">
+    <button class="btn btn-s" id="btnBack3">← Retour</button>
+    <button class="btn btn-p" id="btnP3" disabled>Valider mon logement →</button>
+  </div>
+</section>
+
+<!-- S4: DEPENSES -->
+<section class="screen" id="s4">
+  <div class="narr">
+    <div class="narr-eye">Semaine 2</div>
+    <div class="narr-text">Tu es installé(e). Maintenant, il faut <strong>construire ton budget mensuel</strong>. 20 dépenses t'attendent. Pour chacune : classe-la, justifie ton choix (min. 5 mots), puis décide si tu l'inclus.</div>
+  </div>
+  <div class="sh">
+    <div class="sh-eye">Étape 4 sur 12</div>
+    <h2 class="sh-title">Mes dépenses du mois</h2>
+    <p class="sh-desc">Toutes les dépenses doivent être classées et justifiées avec au moins 5 mots.</p>
+  </div>
+  <div class="bst" id="bst">
+    <div class="bst-grid">
+      <div><div class="bst-lbl">Après loyer</div><div class="bst-val" style="color:var(--purple)" id="bstAL">—</div></div>
+      <div><div class="bst-lbl">Dépenses</div><div class="bst-val" id="bstDep">0 €</div></div>
+      <div><div class="bst-lbl">Solde</div><div class="bst-val" id="bstSolde">—</div></div>
+      <div><div class="bst-lbl">Classées</div><div class="bst-val" id="bstClass">0/20</div></div>
+      <div>
+        <div class="bar-row"><span>Budget utilisé</span><span id="bstPct">0%</span></div>
+        <div class="pbar-bg"><div class="pbar-fill" id="bstBar" style="width:0%;background:var(--green)"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="dep-wrap card" style="padding:0;overflow:hidden">
+    <table class="dep-tbl">
+      <thead><tr>
+        <th style="width:20%">Dépense</th>
+        <th style="width:7%">Coût</th>
+        <th style="width:26%">Catégorie</th>
+        <th style="width:37%">Ta justification (min. 5 mots) *</th>
+        <th style="width:10%">Inclure</th>
+      </tr></thead>
+      <tbody id="depBody"></tbody>
+    </table>
+  </div>
+  <div id="depAlert"></div>
+  <div class="flex-end">
+    <button class="btn btn-s" id="btnBack4">← Retour</button>
+    <button class="btn btn-p" id="btnP4" disabled>Passer à la réflexion →</button>
+  </div>
+</section>
+
+<!-- S5: REFLEXION DEPENSES -->
+<section class="screen" id="s5">
+  <div class="sh">
+    <div class="sh-eye">Étape 5 sur 12 · Réflexion</div>
+    <h2 class="sh-title">Analyse de tes choix</h2>
+    <p class="sh-desc">Maintenant que ton budget est construit, prends le temps de l'analyser. Réponds à ces 3 questions (minimum 10 mots chacune).</p>
+  </div>
+  <div id="reflStats"></div>
+  <div id="reflWrap"></div>
+  <div id="reflAlert"></div>
+  <div class="flex-end">
+    <button class="btn btn-s" id="btnBack5">← Retour</button>
+    <button class="btn btn-p" id="btnP5" disabled>Passer au quiz →</button>
+  </div>
+</section>
+
+<!-- S6: QUIZ 1 -->
+<section class="screen" id="s6">
+  <div class="sh">
+    <div class="sh-eye">Étape 6 sur 12 · Quiz notions clés</div>
+    <h2 class="sh-title">Valide tes connaissances</h2>
+    <p class="sh-desc">6 questions sur les notions fondamentales de gestion budgétaire. Lis chaque explication après avoir répondu.</p>
+  </div>
+  <div id="q1Wrap"></div>
+  <div id="q1End" style="display:none">
+    <div id="q1Score"></div>
+    <div class="flex-end"><button class="btn btn-p" id="btnP6">Continuer vers le coup dur →</button></div>
+  </div>
+</section>
+
+<!-- S7: EVENEMENT -->
+<section class="screen" id="s7">
+  <div class="narr" id="narrEv">
+    <div class="narr-eye">Semaine 3 — Coup dur</div>
+    <div class="narr-text">Tu pensais avoir tout prévu. Mais la vie en a décidé autrement. <strong>Un événement imprévu arrive ce mois-ci.</strong></div>
+  </div>
+  <div class="sh">
+    <div class="sh-eye">Étape 7 sur 12</div>
+    <h2 class="sh-title">Le coup dur du mois !</h2>
+    <p class="sh-desc">Tire ta carte et découvre comment elle impacte ton budget.</p>
+  </div>
+  <div id="evDraw">
+    <button class="ev-draw-btn" id="btnDraw">✦ Tirer ma carte événement imprévu ✦</button>
+  </div>
+  <div id="evResult" style="display:none">
+    <div class="ev-box" id="evBox"></div>
+    <div class="sg3" id="evStats"></div>
+    <div id="evAlert"></div>
+    <div class="flex-end"><button class="btn btn-p" id="btnP7">Prendre une décision →</button></div>
+  </div>
+</section>
+
+<!-- S8: DIALOGUE DECISION -->
+<section class="screen" id="s8">
+  <div class="sh">
+    <div class="sh-eye">Étape 8 sur 12 · Décision</div>
+    <h2 class="sh-title">Comment tu réagis ?</h2>
+    <p class="sh-desc">Face à cet imprévu, tu dois choisir. Chaque option a des <strong>conséquences financières différentes</strong>.</p>
+  </div>
+  <div id="dial2Wrap"></div>
+  <div id="dial2Consequence" style="display:none"></div>
+  <div class="flex-end" id="dial2Next" style="display:none">
+    <button class="btn btn-p" id="btnP8">Passer au quiz de l'imprévu →</button>
+  </div>
+</section>
+
+<!-- S9: QUIZ 2 -->
+<section class="screen" id="s9">
+  <div class="sh">
+    <div class="sh-eye">Étape 9 sur 12 · Quiz imprévus</div>
+    <h2 class="sh-title">Quiz — Gérer les imprévus</h2>
+    <p class="sh-desc">4 questions sur la gestion des imprévus et l'épargne de précaution.</p>
+  </div>
+  <div id="q2Wrap"></div>
+  <div id="q2End" style="display:none">
+    <div id="q2Score"></div>
+    <div class="flex-end"><button class="btn btn-p" id="btnP9">Continuer vers le simulateur →</button></div>
+  </div>
+</section>
+
+<!-- S10: SIMULATEUR -->
+<section class="screen" id="s10">
+  <div class="narr">
+    <div class="narr-eye">Leçon de cet imprévu</div>
+    <div class="narr-text">L'imprévu t'a montré une chose essentielle : <strong>il faut anticiper</strong>. Une épargne régulière, même modeste, peut tout changer. Explore ce simulateur.</div>
+  </div>
+  <div class="sh">
+    <div class="sh-eye">Étape 10 sur 12 · Simulateur</div>
+    <h2 class="sh-title">Simulateur d'épargne</h2>
+    <p class="sh-desc">Ajuste les curseurs et réponds aux 3 questions de réflexion (min. 15 mots chacune).</p>
+  </div>
+  <div class="card">
+    <div class="sim-row">
+      <label>Montant épargné / mois</label>
+      <input type="range" id="simEp" min="10" max="200" value="50" step="5">
+      <div class="sim-val" id="simEpVal">50 €</div>
+    </div>
+    <div class="sim-row">
+      <label>Durée</label>
+      <input type="range" id="simDur" min="1" max="36" value="12" step="1">
+      <div class="sim-val" id="simDurVal">12 mois</div>
+    </div>
+    <div class="sim-row">
+      <label>Taux Livret A (annuel)</label>
+      <input type="range" id="simTaux" min="0" max="4" value="3" step="0.1">
+      <div class="sim-val" id="simTauxVal">3,0%</div>
+    </div>
+    <div class="sim-result" id="simResult"></div>
+    <div class="sim-chart">
+      <div class="sim-bars" id="simBars"></div>
+      <div class="sim-axis" id="simAxis"></div>
+    </div>
+  </div>
+  <div id="simQWrap"></div>
+  <div id="simRepWrap" style="margin-top:1rem"></div>
+  <div id="simAlert"></div>
+  <div class="flex-end">
+    <button class="btn btn-p" id="btnP10" disabled>Passer au journal →</button>
+  </div>
+</section>
+
+<!-- S11: JOURNAL -->
+<section class="screen" id="s11">
+  <div class="sh">
+    <div class="sh-eye">Étape 11 sur 12 · Journal de bord</div>
+    <h2 class="sh-title">Mon journal de bord</h2>
+    <p class="sh-desc">Réponds aux 5 questions (minimum 10 mots chacune). Ces réponses seront utilisées lors de la mise en commun.</p>
+  </div>
+  <div id="journalWrap"></div>
+  <div id="journalAlert"></div>
+  <div class="flex-end">
+    <button class="btn btn-s" id="btnBack11">← Retour</button>
+    <button class="btn btn-g" id="btnP11" disabled>Voir mon bilan final →</button>
+  </div>
+</section>
+
+<!-- S12: BILAN -->
+<section class="screen" id="s12">
+  <div class="sh">
+    <div class="sh-eye">Bilan final</div>
+    <h2 class="sh-title">Ton bilan du mois</h2>
+  </div>
+  <div id="bilanHero"></div>
+  <div class="two-col">
+    <div>
+      <div class="card"><div class="card-title">Récapitulatif budgétaire</div><table class="btbl" id="bilanTbl"></table></div>
+      <div class="card"><div class="card-title">Répartition du salaire</div><div id="bilanBars"></div></div>
+      <div class="card"><div class="card-title">Dépenses par catégorie</div><div id="bilanCats"></div></div>
+    </div>
+    <div>
+      <div class="card"><div class="card-title">Conseils personnalisés</div><div id="bilanConseils"></div></div>
+      <div class="card"><div class="card-title">Objectifs mois prochain</div><div class="obj-grid" id="bilanObj"></div></div>
+      <div class="card"><div class="card-title">Score total</div><div id="bilanScore"></div></div>
+    </div>
+  </div>
+  <div class="card" id="bilanJournal" style="display:none">
+    <div class="card-title">Extrait de ton journal de bord</div>
+    <div id="bilanJContent"></div>
+  </div>
+  <div class="alert a-pur" style="margin-top:1rem;font-size:13px;line-height:1.75">
+    <strong>Pour la mise en commun :</strong> Compare ton bilan avec tes camarades. Qui a terminé en excédent ? En déficit ? Les 3 règles à retenir : règle des 35% (loyer), règle 50/30/20 (répartition), épargne de précaution (3 mois de charges fixes).
+  </div>
+  <div style="margin-top:1rem;text-align:center" class="no-print">
+    <button class="btn btn-s btn-lg" id="btnPrint">Imprimer mon bilan à rendre</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DONNÉES
+// ═══════════════════════════════════════════════
+var PERSOS = [
+  {ini:'LM', nom:'Léa M.', job:'Apprentie vendeuse', ctrat:'Alternance', sal:950, ville:'Ville moyenne', bio:'Tu prépares un BTS MCO en alternance dans une enseigne de prêt-à-porter. Salaire modeste mais tu es motivée.'},
+  {ini:'NT', nom:'Noah T.', job:'Agent d\'accueil', ctrat:'CDD 6 mois', sal:1100, ville:'Grande ville', bio:'Tu viens de décrocher un CDD dans un hôtel 4 étoiles. Bonne nouvelle, mais l\'incertitude à l\'horizon pousse à la prudence.'},
+  {ini:'IB', nom:'Inès B.', job:'Employée de commerce', ctrat:'Temps partiel 24h', sal:820, ville:'Ville moyenne', bio:'Tu travailles 24h/semaine en grande surface. Salaire serré, mais peu de charges fixes pour l\'instant.'},
+  {ini:'KR', nom:'Kylian R.', job:'Vendeur rayon électro', ctrat:'CDI', sal:1280, ville:'Grande ville', bio:'CDI obtenu ! Tu es le mieux loti(e) de ta promo. Mais attention : les tentations sont plus grandes quand on gagne plus.'},
+  {ini:'AD', nom:'Ambre D.', job:'Hôtesse d\'accueil', ctrat:'CDD 3 mois', sal:980, ville:'Petite ville', bio:'CDD de 3 mois dans une entreprise de services. La vie en petite ville coûte moins cher, mais les transports peuvent poser problème.'},
+  {ini:'TS', nom:'Théo S.', job:'Assistant commercial', ctrat:'Alternance', sal:870, ville:'Ville moyenne', bio:'Tu prépares un BTS NDRC en alternance. Ton entreprise est sympa et tu espères un CDI. Pour l\'instant, gère bien ton budget.'}
+];
+
+var APPARTS = [
+  {ico:'🛏', nom:'Studio spartiate', desc:'18 m² · loin du centre · cuisine partagée', loyer:310},
+  {ico:'🏠', nom:'Studio sympa', desc:'22 m² · bien placé · cuisine équipée', loyer:430},
+  {ico:'🛋', nom:'T1 confortable', desc:'30 m² · proche transports · calme', loyer:520},
+  {ico:'🌿', nom:'T1 avec balcon', desc:'32 m² · quartier branché · lumineux', loyer:610},
+  {ico:'👥', nom:'T2 en colocation', desc:'ta moitié = 55 m² partagés · charges incluses', loyer:480},
+  {ico:'✨', nom:'Bel appart moderne', desc:'40 m² · terrasse · résidence sécurisée', loyer:750}
+];
+
+var DEPS = [
+  {lbl:'Alimentation (courses)', px:200, hint:'Nourriture quotidienne, fruits, légumes, produits de base.'},
+  {lbl:'Transports en commun', px:75, hint:'Abonnement mensuel bus / métro / train.'},
+  {lbl:'Mutuelle santé', px:35, hint:'Remboursement complémentaire des frais médicaux.'},
+  {lbl:'Électricité + internet', px:60, hint:'Factures fixes liées au logement.'},
+  {lbl:'Forfait téléphone', px:20, hint:'Abonnement mobile mensuel.'},
+  {lbl:'Netflix / streaming vidéo', px:14, hint:'Divertissement à domicile.'},
+  {lbl:'Vêtements et accessoires', px:80, hint:'Renouvellement de ta garde-robe.'},
+  {lbl:'Sorties / restaurants / ciné', px:100, hint:'Loisirs en dehors de chez toi.'},
+  {lbl:'Spotify / Apple Music', px:10, hint:'Écoute de musique en streaming.'},
+  {lbl:'Produits hygiène / beauté', px:30, hint:'Savon, shampoing, soins, cosmétiques.'},
+  {lbl:'Pharmacie / médicaments', px:25, hint:'Médicaments courants sans ordonnance.'},
+  {lbl:'Café / boissons achetées', px:45, hint:'Cafés et boissons achetés à l\'extérieur.'},
+  {lbl:'Livraison de repas (Uber Eats…)', px:60, hint:'Commander à manger depuis chez soi.'},
+  {lbl:'Épargne de précaution', px:50, hint:'Argent mis de côté chaque mois pour les imprévus.'},
+  {lbl:'Cadeaux / imprévus mineurs', px:30, hint:'Anniversaires, petits cadeaux, frais inattendus.'},
+  {lbl:'Assurance habitation', px:15, hint:'Obligatoire pour tout locataire en France.'},
+  {lbl:'Matériel scolaire / pro', px:25, hint:'Fournitures pour le travail ou la formation.'},
+  {lbl:'Jeux vidéo / applis', px:20, hint:'Achats de jeux, applications payantes.'},
+  {lbl:'Sport / fitness', px:30, hint:'Salle de sport ou activité sportive mensuelle.'},
+  {lbl:'Produits ménagers', px:20, hint:"Produits d'entretien et de nettoyage."}
+];
+
+var EVENTS = [
+  {ico:'🚲', titre:'Crevaison de vélo', desc:'Ton pneu a lâché ce matin avant le travail. Réparation urgente.', mont:45,
+   q:'Si tu avais eu une épargne de précaution, comment cela aurait-il changé ta réaction face à cet imprévu ?',
+   decs:[
+     {txt:'Faire réparer chez le vélociste', sub:'Solution rapide et fiable. Impact : -45 €', impact:-45, cls:'warn'},
+     {txt:'Emprunter le vélo d\'un ami et offrir un repas', sub:'Solution créative. Tu offres un repas en échange. Impact : -25 €', impact:-25, cls:'ok'},
+     {txt:'Prendre les transports ce mois-ci', sub:'Tu évites la réparation. Tickets supplémentaires. Impact : -15 €', impact:-15, cls:'ok'}
+   ]},
+  {ico:'💊', titre:'Ordonnance médicale', desc:'Tu es malade depuis 3 jours. Consultation + médicaments nécessaires.', mont:55,
+   q:'La mutuelle rembourse une partie. Pourquoi est-il important d\'en avoir une même jeune et en bonne santé ?',
+   decs:[
+     {txt:'Consulter le médecin traitant immédiatement', sub:'Consultation + médicaments. Impact : -55 €', impact:-55, cls:'ok'},
+     {txt:'Pharmacie sans ordonnance d\'abord', sub:'Médicaments sans ordonnance. Impact : -20 €', impact:-20, cls:'warn'},
+     {txt:'Attendre quelques jours avant de consulter', sub:'Tu attends. Risque de complications. Impact : 0 € pour l\'instant', impact:0, cls:'warn'}
+   ]},
+  {ico:'📱', titre:'Écran de téléphone cassé', desc:'Tu as lâché ton téléphone. L\'écran est fissuré, il fonctionne à peine.', mont:89,
+   q:'Comment aurais-tu pu anticiper ce type de dépense dans ton budget mensuel ?',
+   decs:[
+     {txt:'Faire réparer l\'écran chez un réparateur', sub:'Réparation complète et durable. Impact : -89 €', impact:-89, cls:'ok'},
+     {txt:'Acheter une coque et continuer avec l\'écran fissuré', sub:'Protection minimale. Risque de casse totale. Impact : -10 €', impact:-10, cls:'warn'},
+     {txt:'Utiliser le vieux téléphone de ta mère', sub:'Solution gratuite temporaire. Impact : 0 €', impact:0, cls:'ok'}
+   ]},
+  {ico:'🎂', titre:'Anniversaire de ton meilleur ami', desc:'C\'est son anniversaire ce week-end. Soirée + restaurant. On attend ta présence.', mont:50,
+   q:'Ce type de dépense est-il vraiment un imprévu ? Comment aurait-on pu l\'anticiper dans le budget mensuel ?',
+   decs:[
+     {txt:'Participer au restaurant et offrir un cadeau', sub:'Super soirée mais dépense importante. Impact : -70 €', impact:-70, cls:'warn'},
+     {txt:'Venir et offrir un gâteau fait maison', sub:'Geste chaleureux et économique. Impact : -15 €', impact:-15, cls:'ok'},
+     {txt:'Prévenir et envoyer un message d\'excuse', sub:'Choix économique mais risqué socialement. Impact : 0 €', impact:0, cls:'warn'}
+   ]}
+];
+
+var QUIZ1 = [
+  {q:"Qu'appelle-t-on le solde budgétaire ?", opts:["Le montant total des dépenses du mois","La différence entre les recettes et les dépenses","Le montant du loyer par rapport au salaire","Le total des économies accumulées"], ok:1, expl:"Solde budgétaire = Recettes - Dépenses. S'il est positif c'est un excédent, s'il est négatif c'est un déficit."},
+  {q:"La règle des 35% en matière de logement signifie que :", opts:["35% du loyer doit être payé d'avance","Le loyer ne doit pas dépasser 35% des dépenses totales","Le loyer ne doit pas dépasser 35% du salaire net mensuel","Tu dois épargner 35% de ton salaire chaque mois"], ok:2, expl:"Un loyer supérieur à 35% du salaire net comprime trop le reste du budget (alimentation, transport, santé...)."},
+  {q:"Une dépense indispensable est une dépense :", opts:["Que tu fais avec plaisir chaque semaine","Sans laquelle tu ne peux pas vivre ni travailler","Que tu peux reporter sans problème","Qui coûte moins de 50 euros"], ok:1, expl:"Les dépenses indispensables couvrent les besoins vitaux : logement, alimentation, transport professionnel, santé."},
+  {q:"La règle 50/30/20 désigne :", opts:["50% loisirs, 30% logement, 20% alimentation","50% besoins essentiels, 30% envies, 20% épargne","50% épargne, 30% loisirs, 20% besoins","50% loyer, 30% dépenses, 20% taxes"], ok:1, expl:"50% pour les besoins (loyer, nourriture, transport, santé), 30% pour les envies (sorties, abonnements, shopping), 20% pour l'épargne."},
+  {q:"Ton salaire est 1 000 euros. Dépenses totales : 970 euros. Ton solde est :", opts:["Excédentaire de 970 euros","Déficitaire de 970 euros","Excédentaire de 30 euros","Déficitaire de 30 euros"], ok:2, expl:"Solde = 1 000 - 970 = +30 euros. Positif donc excédentaire. Mais attention : 30 euros de reste, c'est très fragile."},
+  {q:"Pourquoi constituer une épargne de précaution ?", opts:["Pour s'acheter des vêtements en fin de mois","Pour faire face aux imprévus sans tomber en déficit","Pour investir en bourse","Pour payer moins d'impôts"], ok:1, expl:"Objectif conseillé : 3 mois de dépenses fixes. C'est le matelas financier qui absorbe les coups durs."}
+];
+
+var QUIZ2 = [
+  {q:"Quand survient un imprévu financier, quelle est la meilleure première réaction ?", opts:["Paniquer et appeler ses parents immédiatement","Évaluer le montant, regarder son solde et peser ses options","Ignorer le problème en espérant qu'il disparaisse","Faire un crédit à la consommation immédiatement"], ok:1, expl:"La méthode : chiffrer l'imprévu, regarder le solde restant, puis choisir la solution la moins coûteuse viable."},
+  {q:"L'épargne de précaution idéale doit représenter :", opts:["1 mois de loyer","6 mois de salaire complet","3 mois de dépenses fixes (loyer + charges)","10% du salaire annuel"], ok:2, expl:"3 mois de dépenses fixes est la recommandation standard. Cela donne le temps de trouver une solution en cas de coup dur prolongé."},
+  {q:"Comment peut-on lisser les dépenses imprévues dans un budget mensuel ?", opts:["En les ignorant et en espérant qu'elles n'arrivent pas","En prévoyant une ligne imprévus de 30 à 50 euros chaque mois","En dépensant moins ce mois-ci et plus le suivant au hasard","En empruntant à ses amis dès que possible"], ok:1, expl:"Prévoir 30 à 50 euros par mois dans une ligne imprévus ou épargne de précaution permet d'absorber les petits coups durs sans déséquilibrer le budget."},
+  {q:"Si après un imprévu ton solde est négatif, que faire en premier ?", opts:["Ne rien faire, ça reviendra à l'équilibre","Supprimer d'abord les dépenses superflues","Supprimer d'abord les dépenses indispensables","Demander une augmentation immédiatement"], ok:1, expl:"On commence toujours par supprimer les dépenses superflues (loisirs, abonnements, sorties) avant de toucher aux dépenses essentielles."}
+];
+
+var REFL_DEPS = [
+  {id:'r1', titre:'Tes dépenses indispensables', q:'Quelles dépenses as-tu classées indispensable ? Explique ton raisonnement pour au moins 3 d\'entre elles. Pourquoi sont-elles absolument nécessaires dans ta situation ?'},
+  {id:'r2', titre:'Tes dépenses superflues', q:'Quelles dépenses as-tu classées superflu ? Étais-tu surpris(e) de leur montant total ? Si tu avais 100 euros de moins, laquelle aurais-tu supprimée en premier et pourquoi ?'},
+  {id:'r3', titre:'L\'équilibre de ton budget', q:'Ton solde est-il positif ou négatif après tes choix ? Que changerais-tu si ton solde était déficitaire de 150 euros ? Quelles dépenses utiles deviendraient superflues dans ce cas ?'}
+];
+
+var JOURNAL_QS = [
+  {id:'j1', titre:'Mon personnage et moi', q:'En quoi la situation de ton personnage ressemble ou ne ressemble pas à ce que tu imagines pour ta propre vie dans 2 ou 3 ans ? Qu\'est-ce qui te semble réaliste ? Qu\'est-ce qui t\'inquiète ?'},
+  {id:'j2', titre:'Le logement — arbitrage difficile', q:'Quel logement as-tu choisi ? Était-ce un vrai choix ou un choix contraint par ton budget ? Qu\'aurais-tu vraiment voulu ? Qu\'as-tu dû sacrifier ?'},
+  {id:'j3', titre:'Le choc de l\'imprévu', q:'L\'événement imprévu t\'a-t-il mis(e) dans le rouge ? Comment aurais-tu réagi dans la vraie vie ? Penses-tu différemment à l\'épargne de précaution maintenant ? Pourquoi ?'},
+  {id:'j4', titre:'Ce que j\'ai appris sur moi', q:'As-tu tendance à dépenser plus en loisirs qu\'en nécessités ? As-tu eu du mal à justifier certains choix ? Y a-t-il des dépenses que tu n\'aurais pas pensé à inclure et qui sont pourtant importantes ?'},
+  {id:'j5', titre:'Mon plan d\'action', q:'Si tu commençais à travailler demain, quelles seraient tes 3 premières décisions financières ? Quel conseil donnerais-tu à un(e) ami(e) qui part vivre seul(e) pour la première fois ?'}
+];
+
+var SIM_QS = [
+  {id:'sq1',
+   q:'Si tu épargnes 50 euros par mois pendant 12 mois, combien as-tu au bout d\'un an ? Est-ce suffisant pour couvrir 3 mois de dépenses fixes dans ton budget ?',
+   rep:'50 € x 12 mois = 600 € épargnés en un an. Pour savoir si c\'est suffisant, il faut calculer 3 mois de dépenses fixes : (loyer + charges essentielles) x 3. Exemple avec un loyer de 430 € et 200 € de charges : (430 + 200) x 3 = 1 890 €. 600 € ne couvre donc pas encore 3 mois de dépenses fixes — il faut continuer à épargner.'},
+  {id:'sq2',
+   q:'Qu\'est-ce que le Livret A ? Pourquoi est-il souvent recommandé pour l\'épargne de précaution plutôt que de laisser l\'argent sur un compte courant ?',
+   rep:'Le Livret A est un compte d\'épargne réglementé proposé par toutes les banques, garanti par l\'Etat. Son argent est disponible à tout moment. Il rapporte des intérêts (3% en 2024). Un compte courant ne rapporte rien. Laisser 600 € sur un Livret A génère environ 18 € d\'intérêts par an. C\'est donc plus avantageux pour une épargne de précaution qui doit rester disponible.'},
+  {id:'sq3',
+   q:'Si tu avais épargné 50 euros par mois pendant les 6 derniers mois, est-ce que l\'imprévu tiré dans ce jeu t\'aurait mis(e) dans le rouge ? Explique ton calcul.',
+   rep:'6 mois x 50 € = 300 € d\'épargne accumulée. Compare ce montant au coût de l\'imprévu tiré. Si l\'imprévu coûtait moins de 300 € : tu aurais pu le payer sans toucher à ton budget mensuel, tu ne serais pas dans le rouge. Si ton déficit dépassait 300 € : l\'épargne aurait absorbé une partie du choc mais pas tout. Dans tous les cas, avoir épargné réduit l\'impact financier.'}
+];
+
+// ═══════════════════════════════════════════════
+// ÉTAT
+// ═══════════════════════════════════════════════
+var G = {
+  cur: 0,
+  perso: null,
+  appart: null,
+  bonus: 0,
+  deps: {},
+  refl: {},
+  simQs: {},
+  journal: {},
+  event: null,
+  dial1Choice: null,
+  dial2Choice: null,
+  q1Score: 0,
+  q2Score: 0,
+  q1Ans: {},
+  q2Ans: {},
+  timerStart: 0,
+  timerOn: false
+};
+
+// ═══════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════
+function startTimer() {
+  if (G.timerOn) return;
+  G.timerOn = true;
+  G.timerStart = Date.now();
+  setInterval(function() {
+    var e = Math.floor((Date.now() - G.timerStart) / 1000);
+    var m = Math.floor(e / 60);
+    var s = e % 60;
+    document.getElementById('timerVal').textContent =
+      (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function go(n) {
+  var old = document.getElementById('s' + G.cur);
+  var next = document.getElementById('s' + n);
+  if (!old || !next) return;
+  old.classList.remove('active');
+  next.classList.add('active');
+  for (var i = 0; i <= 12; i++) {
+    var nav = document.getElementById('nav' + i);
+    if (!nav) continue;
+    nav.classList.remove('active', 'done', 'locked');
+    if (i === n) nav.classList.add('active');
+    else if (i < n) nav.classList.add('done');
+    else nav.classList.add('locked');
+  }
+  G.cur = n;
+  window.scrollTo(0, 0);
+  if (!G.timerOn) startTimer();
+  if (n === 2) buildDial1();
+  if (n === 3) buildApparts();
+  if (n === 4) buildDeps();
+  if (n === 5) buildRefl();
+  if (n === 6) buildQuiz(1);
+  if (n === 8) buildDial2();
+  if (n === 9) buildQuiz(2);
+  if (n === 10) buildSim();
+  if (n === 11) buildJournal();
+  if (n === 12) buildBilan();
+}
+
+// ═══════════════════════════════════════════════
+// UTILITAIRES
+// ═══════════════════════════════════════════════
+function countWords(str) {
+  if (!str) return 0;
+  str = str.trim();
+  if (str === '') return 0;
+  return str.split(' ').filter(function(w) { return w.length > 0; }).length;
+}
+
+function el(id) { return document.getElementById(id); }
+function mk(tag, cls) { var d = document.createElement(tag); if (cls) d.className = cls; return d; }
+
+// ═══════════════════════════════════════════════
+// S1 — PERSONNAGES
+// ═══════════════════════════════════════════════
+function buildPersos() {
+  var g = el('persoGrid');
+  if (!g) return;
+  for (var i = 0; i < PERSOS.length; i++) {
+    (function(p, idx) {
+      var d = mk('div', 'pc');
+      var av = mk('div', 'pc-av'); av.textContent = p.ini;
+      var chk = mk('div', 'pc-check'); chk.textContent = '✓';
+      var name = mk('div', 'pc-name'); name.textContent = p.nom;
+      var job = mk('div', 'pc-job'); job.textContent = p.job;
+      var ctrat = mk('div', 'pc-ctrat'); ctrat.textContent = p.ctrat;
+      var sal = mk('div', 'pc-sal');
+      sal.innerHTML = p.sal + ' \u20ac';
+      var sm = mk('small'); sm.textContent = '/mois net'; sal.appendChild(sm);
+      d.appendChild(chk); d.appendChild(av); d.appendChild(name);
+      d.appendChild(job); d.appendChild(ctrat); d.appendChild(sal);
+      d.onclick = function() { selectPerso(p, idx); };
+      g.appendChild(d);
+    })(PERSOS[i], i);
+  }
+}
+
+function selectPerso(p, idx) {
+  G.perso = p;
+  var cards = document.querySelectorAll('.pc');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('sel');
+  cards[idx].classList.add('sel');
+  var max = Math.round(p.sal * 0.35);
+  var info = el('persoInfo');
+  info.innerHTML = '';
+  var a = mk('div', 'alert a-pur');
+  a.innerHTML = '<strong>' + p.nom + '</strong> — ' + p.job + ' (' + p.ctrat + '). Salaire net : <strong>' + p.sal + ' \u20ac/mois</strong>. Loyer max conseillé (35%) : <strong>' + max + ' \u20ac</strong>.<br><em>' + p.bio + '</em>';
+  info.appendChild(a);
+  el('btnP1').disabled = false;
+  el('sbCard').classList.add('on');
+  el('sbName').textContent = p.nom;
+  el('sbJob').textContent = p.job;
+  el('sbSal').textContent = p.sal + ' \u20ac/mois';
+}
+
+// ═══════════════════════════════════════════════
+// S2 — DIALOGUE 1
+// ═══════════════════════════════════════════════
+function buildDial1() {
+  var p = G.perso;
+  var max = Math.round(p.sal * 0.35);
+  var w = el('dial1Wrap');
+  w.innerHTML = '';
+  var scene = mk('div', 'dial-scene');
+
+  function addMsg(who, txt, isRight, bg, color) {
+    var msg = mk('div', 'dial-msg' + (isRight ? ' r' : ''));
+    var avDiv = mk('div', 'dial-av');
+    avDiv.style.background = bg; avDiv.style.color = color;
+    avDiv.textContent = who === 'mère' ? 'M' : p.ini;
+    var wrap = mk('div'); wrap.style.maxWidth = '80%';
+    var whoEl = mk('div', 'dial-who'); whoEl.textContent = who === 'mère' ? 'Ta mère' : 'Toi';
+    var bubble = mk('div', 'dial-bubble'); bubble.innerHTML = txt;
+    wrap.appendChild(whoEl); wrap.appendChild(bubble);
+    msg.appendChild(avDiv); msg.appendChild(wrap);
+    scene.appendChild(msg);
+  }
+
+  var prenom = p.nom.split(' ')[0];
+  addMsg('mère', prenom + ', je suis fière de toi. Avant que tu partes, parlons argent. Tu es prête(e) ?', false, '#EDEAE2', '#5C5850');
+  addMsg('toi', 'Oui maman, je t\'écoute…', true, '#5B4FD4', '#fff');
+  addMsg('mère', 'Tu gagneras <strong>' + p.sal + ' \u20ac</strong> net par mois. La règle d\'or : le loyer ne doit jamais dépasser <strong>' + max + ' \u20ac</strong>, soit 35% de ton salaire. Au-delà, tu ne pourras pas t\'en sortir. Et pense toujours à mettre de l\'argent de côté pour les imprévus !', false, '#EDEAE2', '#5C5850');
+  addMsg('mère', 'Je voudrais t\'aider financièrement pour démarrer. Mais ça dépend de toi : comment tu comptes gérer ton premier mois ?', false, '#EDEAE2', '#5C5850');
+
+  var choicesWrap = mk('div'); choicesWrap.style.marginTop = '1rem';
+
+  var choices = [
+    {txt: "«Je vais d'abord mettre 50 € de côté, et vivre avec le reste.»", bonus: 50, cls: 'a-ok'},
+    {txt: "«Je vais dépenser ce dont j'ai besoin et voir ce qu'il reste à la fin.»", bonus: 0, cls: 'a-warn'},
+    {txt: "«J'ai prévu un budget détaillé avec toutes mes dépenses catégorisées.»", bonus: 80, cls: 'a-ok'}
+  ];
+
+  for (var i = 0; i < choices.length; i++) {
+    (function(c, idx) {
+      var btn = mk('div', 'dial-choice');
+      var txt = mk('div'); txt.textContent = c.txt;
+      btn.appendChild(txt);
+      btn.onclick = function() { chooseDial1(c, idx); };
+      choicesWrap.appendChild(btn);
+    })(choices[i], i);
+  }
+  scene.appendChild(choicesWrap);
+  w.appendChild(scene);
+}
+
+function chooseDial1(choice, idx) {
+  if (G.dial1Choice !== null) return;
+  G.dial1Choice = idx;
+  G.bonus = choice.bonus;
+  var btns = document.querySelectorAll('#dial1Wrap .dial-choice');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.add(i === idx ? 'chosen' : 'locked');
+  }
+  var cons = el('dial1Consequence');
+  cons.style.display = 'block';
+  var a = mk('div', 'alert a-info');
+  a.innerHTML = 'Ta réponse a été enregistrée. Continue vers le choix de ton logement !';
+  cons.innerHTML = ''; cons.appendChild(a);
+  el('dial1Next').style.display = 'flex';
+}
+
+// ═══════════════════════════════════════════════
+// S3 — LOGEMENT
+// ═══════════════════════════════════════════════
+function buildApparts() {
+  var p = G.perso;
+  var max = Math.round(p.sal * 0.35);
+  el('apIntro').innerHTML = 'Salaire : <strong>' + p.sal + ' \u20ac</strong>' +
+    (G.bonus > 0 ? ' (+ ' + G.bonus + ' \u20ac de coup de pouce)' : '') +
+    '. Loyer max conseillé (35%) : <strong>' + max + ' \u20ac</strong>.';
+  var g = el('appartGrid');
+  g.innerHTML = '';
+  for (var i = 0; i < APPARTS.length; i++) {
+    (function(a, idx) {
+      var too = a.loyer > max;
+      var pct = Math.round(a.loyer / p.sal * 100);
+      var d = mk('div', 'ac' + (too ? ' locked' : ''));
+      var ico = mk('div', 'ac-ico'); ico.textContent = a.ico;
+      var name = mk('div', 'ac-name'); name.textContent = a.nom;
+      var desc = mk('div', 'ac-desc'); desc.textContent = a.desc;
+      var loyer = mk('div', 'ac-loyer');
+      loyer.innerHTML = a.loyer + ' \u20ac';
+      var sm = mk('small'); sm.textContent = '/mois'; loyer.appendChild(sm);
+      var p2 = mk('div', 'ac-pct');
+      p2.style.color = too ? 'var(--red)' : pct > 30 ? 'var(--amber)' : 'var(--green)';
+      p2.textContent = pct + '% du salaire' + (too ? ' — hors budget' : '');
+      d.appendChild(ico); d.appendChild(name); d.appendChild(desc);
+      d.appendChild(loyer); d.appendChild(p2);
+      if (!too) {
+        d.onclick = function() { selectAppart(a, idx); };
+      }
+      g.appendChild(d);
+    })(APPARTS[i], i);
+  }
+}
+
+function selectAppart(a, idx) {
+  G.appart = a;
+  var cards = document.querySelectorAll('.ac');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('sel');
+  cards[idx].classList.add('sel');
+  var reste = G.perso.sal - a.loyer + G.bonus;
+  var pct = Math.round(a.loyer / G.perso.sal * 100);
+  var info = el('appartInfo');
+  info.innerHTML = '';
+  var al = mk('div', 'alert a-ok');
+  al.innerHTML = '<strong>' + a.nom + '</strong> sélectionné — ' + a.loyer + ' \u20ac/mois (' + pct + '%). Budget restant : <strong>' + reste + ' \u20ac</strong>' + (G.bonus > 0 ? ' (coup de pouce inclus)' : '') + '.';
+  info.appendChild(al);
+  el('btnP3').disabled = false;
+  el('sbBudget').style.display = 'block';
+  el('sbBudgetVal').textContent = reste + ' \u20ac';
+}
+
+// ═══════════════════════════════════════════════
+// S4 — DÉPENSES
+// ═══════════════════════════════════════════════
+function buildDeps() {
+  var al = G.perso.sal - G.appart.loyer + G.bonus;
+  el('bstAL').textContent = al + ' \u20ac';
+  var tbody = el('depBody');
+  tbody.innerHTML = '';
+  for (var i = 0; i < DEPS.length; i++) {
+    if (!G.deps[i]) G.deps[i] = {cat: null, inclus: false, justif: '', words: 0};
+    (function(dep, idx) {
+      var tr = mk('tr', 'dr' + (G.deps[idx].inclus ? ' inc' : ''));
+      tr.id = 'dr' + idx;
+
+      var td1 = mk('td');
+      var nm = mk('div', 'dep-nm'); nm.textContent = dep.lbl; td1.appendChild(nm);
+      var ht = mk('div', 'dep-hint'); ht.textContent = dep.hint; td1.appendChild(ht);
+
+      var td2 = mk('td');
+      var px = mk('div', 'dep-px'); px.textContent = dep.px + ' \u20ac'; td2.appendChild(px);
+
+      var td3 = mk('td');
+      var cats = mk('div', 'cat-btns');
+      var catLabels = ['Indispensable', 'Utile', 'Superflu'];
+      var catKeys = ['ind', 'utile', 'sup'];
+      var catCls = ['ci', 'cu', 'cs'];
+      for (var c = 0; c < 3; c++) {
+        (function(ck, cc, cl) {
+          var btn = mk('button', 'cb' + (G.deps[idx].cat === ck ? ' ' + cc : ''));
+          btn.textContent = cl;
+          btn.onclick = function() { setCat(idx, ck, btn); };
+          cats.appendChild(btn);
+        })(catKeys[c], catCls[c], catLabels[c]);
+      }
+      td3.appendChild(cats);
+
+      var td4 = mk('td', 'justif-wrap');
+      var ta = mk('textarea');
+      ta.placeholder = 'Justifie ton choix (min. 5 mots)…';
+      ta.value = G.deps[idx].justif;
+      ta.id = 'jta' + idx;
+      ta.oninput = function() { setJustif(idx, ta.value); };
+      var wc = mk('div', 'wc' + (G.deps[idx].words >= 5 ? ' ok' : ''));
+      wc.id = 'wc' + idx;
+      wc.textContent = G.deps[idx].words + '/5 mots';
+      td4.appendChild(ta); td4.appendChild(wc);
+
+      var td5 = mk('td');
+      var tog = mk('button', 'tog' + (G.deps[idx].inclus ? ' on' : ''));
+      tog.id = 'tog' + idx;
+      tog.textContent = G.deps[idx].inclus ? '✓' : '+';
+      tog.disabled = !(G.deps[idx].cat && G.deps[idx].words >= 5);
+      tog.onclick = function() { togDep(idx); };
+      td5.appendChild(tog);
+
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tr.appendChild(td4); tr.appendChild(td5);
+      tbody.appendChild(tr);
+    })(DEPS[i], i);
+  }
+  updDeps();
+}
+
+function setCat(idx, cat, btn) {
+  G.deps[idx].cat = cat;
+  var btns = document.querySelectorAll('#dr' + idx + ' .cb');
+  for (var i = 0; i < btns.length; i++) btns[i].className = 'cb';
+  var clsMap = {ind: 'ci', utile: 'cu', sup: 'cs'};
+  btn.className = 'cb ' + clsMap[cat];
+  checkTogEnabled(idx);
+  updDeps();
+}
+
+function setJustif(idx, val) {
+  G.deps[idx].justif = val;
+  var w = countWords(val);
+  G.deps[idx].words = w;
+  var wcEl = el('wc' + idx);
+  if (wcEl) { wcEl.textContent = w + '/5 mots'; wcEl.className = 'wc' + (w >= 5 ? ' ok' : ''); }
+  checkTogEnabled(idx);
+  updDeps();
+}
+
+function checkTogEnabled(idx) {
+  var tog = el('tog' + idx);
+  if (tog) tog.disabled = !(G.deps[idx].cat && G.deps[idx].words >= 5);
+}
+
+function togDep(idx) {
+  G.deps[idx].inclus = !G.deps[idx].inclus;
+  var tog = el('tog' + idx);
+  var row = el('dr' + idx);
+  if (tog) { tog.classList.toggle('on', G.deps[idx].inclus); tog.textContent = G.deps[idx].inclus ? '✓' : '+'; }
+  if (row) row.classList.toggle('inc', G.deps[idx].inclus);
+  updDeps();
+}
+
+function updDeps() {
+  var al = G.perso.sal - G.appart.loyer + G.bonus;
+  var tot = 0, cls = 0, fullJust = 0;
+  for (var i = 0; i < DEPS.length; i++) {
+    if (!G.deps[i]) continue;
+    if (G.deps[i].inclus) tot += DEPS[i].px;
+    if (G.deps[i].cat) cls++;
+    if (G.deps[i].cat && G.deps[i].words >= 5) fullJust++;
+  }
+  var solde = al - tot;
+  var pct = Math.min(130, Math.round(tot / al * 100));
+  el('bstDep').textContent = tot + ' \u20ac';
+  var se = el('bstSolde');
+  se.textContent = solde + ' \u20ac';
+  se.style.color = solde >= 0 ? 'var(--green)' : 'var(--red)';
+  el('bstClass').textContent = cls + '/20';
+  el('bstPct').textContent = pct + '%';
+  var bar = el('bstBar');
+  bar.style.width = Math.min(100, pct) + '%';
+  bar.style.background = pct > 100 ? 'var(--red)' : pct > 80 ? 'var(--amber)' : 'var(--green)';
+  var ok = cls === 20 && fullJust === 20;
+  el('btnP4').disabled = !ok;
+  var da = el('depAlert');
+  da.innerHTML = '';
+  var a = mk('div', ok ? 'alert a-ok' : 'alert a-warn');
+  a.textContent = ok
+    ? 'Toutes les dépenses sont classées et justifiées. Tu peux continuer !'
+    : 'Pour continuer : classe toutes les 20 dépenses (' + cls + '/20) et justifie chacune avec au moins 5 mots (' + fullJust + '/20 complètes).';
+  da.appendChild(a);
+}
+
+// ═══════════════════════════════════════════════
+// S5 — RÉFLEXION DÉPENSES
+// ═══════════════════════════════════════════════
+function buildRefl() {
+  var ind = 0, utile = 0, sup = 0, tInd = 0, tUt = 0, tSup = 0;
+  for (var i = 0; i < DEPS.length; i++) {
+    if (G.deps[i] && G.deps[i].inclus) {
+      if (G.deps[i].cat === 'ind') { ind++; tInd += DEPS[i].px; }
+      else if (G.deps[i].cat === 'utile') { utile++; tUt += DEPS[i].px; }
+      else { sup++; tSup += DEPS[i].px; }
+    }
+  }
+  var stats = el('reflStats');
+  stats.innerHTML = '';
+  var card = mk('div', 'card');
+  var ct = mk('div', 'card-title'); ct.textContent = 'Tes dépenses incluses'; card.appendChild(ct);
+  var grid = mk('div', 'sg3');
+  function sbox(lbl, val, color) {
+    var b = mk('div', 'sbox');
+    var l = mk('div', 'slbl'); l.textContent = lbl;
+    var v = mk('div', 'sval'); v.textContent = val; v.style.color = color;
+    b.appendChild(l); b.appendChild(v); return b;
+  }
+  grid.appendChild(sbox('Indispensables', ind + ' · ' + tInd + ' €', 'var(--green)'));
+  grid.appendChild(sbox('Utiles', utile + ' · ' + tUt + ' €', 'var(--blue)'));
+  grid.appendChild(sbox('Superflues', sup + ' · ' + tSup + ' €', 'var(--red)'));
+  card.appendChild(grid); stats.appendChild(card);
+
+  var w = el('reflWrap'); w.innerHTML = '';
+  for (var j = 0; j < REFL_DEPS.length; j++) {
+    (function(rq) {
+      var d = mk('div', 'refl-q');
+      var h = mk('h4'); h.textContent = rq.titre;
+      var p = mk('p'); p.textContent = rq.q;
+      var ta = mk('textarea');
+      ta.placeholder = 'Ta réponse (minimum 10 mots)…';
+      ta.value = G.refl[rq.id] || '';
+      ta.id = 'rta' + rq.id;
+      var wc = mk('div', 'r-wc' + (countWords(G.refl[rq.id] || '') >= 10 ? ' ok' : ''));
+      wc.id = 'rwc' + rq.id;
+      wc.textContent = countWords(G.refl[rq.id] || '') + '/10 mots';
+      ta.oninput = function() {
+        G.refl[rq.id] = ta.value;
+        var w2 = countWords(ta.value);
+        wc.textContent = w2 + '/10 mots';
+        wc.className = 'r-wc' + (w2 >= 10 ? ' ok' : '');
+        updRefl();
+      };
+      d.appendChild(h); d.appendChild(p); d.appendChild(ta); d.appendChild(wc);
+      w.appendChild(d);
+    })(REFL_DEPS[j]);
+  }
+  updRefl();
+}
+
+function updRefl() {
+  var ok = true;
+  for (var i = 0; i < REFL_DEPS.length; i++) {
+    if (countWords(G.refl[REFL_DEPS[i].id] || '') < 10) { ok = false; break; }
+  }
+  el('btnP5').disabled = !ok;
+  var ra = el('reflAlert'); ra.innerHTML = '';
+  var a = mk('div', ok ? 'alert a-ok' : 'alert a-warn');
+  a.textContent = ok ? 'Toutes les questions sont complétées !' : 'Réponds aux 3 questions (minimum 10 mots chacune) pour continuer.';
+  ra.appendChild(a);
+}
+
+// ═══════════════════════════════════════════════
+// QUIZ GÉNÉRIQUE
+// ═══════════════════════════════════════════════
+function buildQuiz(num) {
+  var questions = num === 1 ? QUIZ1 : QUIZ2;
+  var wrapId = num === 1 ? 'q1Wrap' : 'q2Wrap';
+  var endId = num === 1 ? 'q1End' : 'q2End';
+  var scoreId = num === 1 ? 'q1Score' : 'q2Score';
+  var ans = num === 1 ? G.q1Ans : G.q2Ans;
+  if (Object.keys(ans).length === questions.length) return;
+  if (num === 1) { G.q1Score = 0; G.q1Ans = {}; }
+  else { G.q2Score = 0; G.q2Ans = {}; }
+
+  var wrap = el(wrapId); wrap.innerHTML = '';
+
+  for (var i = 0; i < questions.length; i++) {
+    (function(q, qi) {
+      var card = mk('div', 'quiz-card');
+      var pillWrap = mk('div'); pillWrap.style.marginBottom = '.75rem';
+      var pill = mk('span', 'pill pp'); pill.textContent = 'Question ' + (qi + 1) + '/' + questions.length;
+      pillWrap.appendChild(pill);
+      var qt = mk('div', 'quiz-q'); qt.textContent = q.q;
+      var opts = mk('div', 'quiz-opts');
+      for (var j = 0; j < q.opts.length; j++) {
+        (function(opt, oi) {
+          var row = mk('div', 'qo');
+          row.id = 'qo' + num + '_' + qi + '_' + oi;
+          var dot = mk('div', 'qo-dot');
+          var span = mk('span'); span.textContent = opt;
+          row.appendChild(dot); row.appendChild(span);
+          row.onclick = function() { answerQuiz(num, qi, oi, q, questions, endId, scoreId); };
+          opts.appendChild(row);
+        })(q.opts[j], j);
+      }
+      var expl = mk('div'); expl.id = 'qexpl' + num + '_' + qi; expl.style.display = 'none';
+      card.appendChild(pillWrap); card.appendChild(qt); card.appendChild(opts); card.appendChild(expl);
+      wrap.appendChild(card);
+    })(questions[i], i);
+  }
+}
+
+function answerQuiz(num, qi, oi, q, questions, endId, scoreId) {
+  var ans = num === 1 ? G.q1Ans : G.q2Ans;
+  if (ans[qi] !== undefined) return;
+  ans[qi] = oi;
+  var correct = oi === q.ok;
+  if (correct) { if (num === 1) G.q1Score++; else G.q2Score++; }
+  updScoreSb();
+  for (var j = 0; j < q.opts.length; j++) {
+    var optEl = el('qo' + num + '_' + qi + '_' + j);
+    if (!optEl) continue;
+    optEl.classList.add('disabled');
+    if (j === q.ok) optEl.classList.add('correct');
+    else if (j === oi && !correct) optEl.classList.add('wrong');
+  }
+  var explEl = el('qexpl' + num + '_' + qi);
+  if (explEl) {
+    explEl.style.display = 'block';
+    explEl.innerHTML = '';
+    var a = mk('div', 'alert ' + (correct ? 'a-ok' : 'a-err'));
+    a.innerHTML = '<strong>' + (correct ? '✓ Bonne réponse !' : '✗ Mauvaise réponse.') + '</strong> ' + q.expl;
+    explEl.appendChild(a);
+  }
+  if (Object.keys(ans).length === questions.length) {
+    var sc = num === 1 ? G.q1Score : G.q2Score;
+    var pct = Math.round(sc / questions.length * 100);
+    var endEl = el(endId);
+    if (endEl) endEl.style.display = 'block';
+    var scoreEl = el(scoreId);
+    if (scoreEl) {
+      scoreEl.innerHTML = '';
+      var sa = mk('div', 'alert ' + (pct >= 80 ? 'a-ok' : pct >= 50 ? 'a-warn' : 'a-err'));
+      sa.innerHTML = '<strong>Score : ' + sc + '/' + questions.length + ' (' + pct + '%)</strong> — ' +
+        (pct >= 80 ? 'Excellent ! Tu maîtrises ces notions.' : pct >= 50 ? 'Pas mal ! Relis les explications.' : 'Des notions à consolider.');
+      scoreEl.appendChild(sa);
+      endEl.scrollIntoView({behavior: 'smooth'});
+    }
+  }
+}
+
+function updScoreSb() {
+  var tot = G.q1Score + G.q2Score;
+  var max = QUIZ1.length + QUIZ2.length;
+  el('sbScoreBox').style.display = 'block';
+  el('sbScoreVal').textContent = tot + ' / ' + max;
+}
+
+// ═══════════════════════════════════════════════
+// S7 — ÉVÉNEMENT
+// ═══════════════════════════════════════════════
+function drawEvent() {
+  G.event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  var ev = G.event;
+  el('narrEv').querySelector('.narr-text').innerHTML =
+    'Tu pensais avoir tout prévu. Mais la vie en a décidé autrement. Ce mois-ci : <strong>' + ev.titre + '</strong>.';
+  el('evDraw').style.display = 'none';
+  el('evResult').style.display = 'block';
+
+  var box = el('evBox');
+  box.innerHTML = '';
+  var ico = mk('div', 'ev-ico'); ico.textContent = ev.ico;
+  var tit = mk('div', 'ev-title'); tit.textContent = ev.titre;
+  var mont = mk('div', 'ev-mont'); mont.textContent = '\u2212 ' + ev.mont + ' \u20ac';
+  var desc = mk('div', 'ev-desc'); desc.textContent = ev.desc;
+  box.appendChild(ico); box.appendChild(tit); box.appendChild(mont); box.appendChild(desc);
+
+  var tot = 0;
+  for (var i = 0; i < DEPS.length; i++) { if (G.deps[i] && G.deps[i].inclus) tot += DEPS[i].px; }
+  var al = G.perso.sal - G.appart.loyer + G.bonus;
+  var avant = al - tot;
+  var apres = avant - ev.mont;
+
+  function sbox2(lbl, val, color) {
+    var b = mk('div', 'sbox');
+    var l = mk('div', 'slbl'); l.textContent = lbl;
+    var v = mk('div', 'sval'); v.textContent = val; v.style.color = color;
+    b.appendChild(l); b.appendChild(v); return b;
+  }
+  var stats = el('evStats'); stats.innerHTML = '';
+  stats.appendChild(sbox2('Solde avant', avant + ' \u20ac', avant >= 0 ? 'var(--green)' : 'var(--red)'));
+  stats.appendChild(sbox2('Imprévu', '\u2212 ' + ev.mont + ' \u20ac', 'var(--red)'));
+  stats.appendChild(sbox2('Solde après', apres + ' \u20ac', apres >= 0 ? 'var(--green)' : 'var(--red)'));
+
+  var hasEp = G.deps[13] && G.deps[13].inclus;
+  var ea = el('evAlert'); ea.innerHTML = '';
+  var a = mk('div', apres < 0 ? 'alert a-err' : (hasEp ? 'alert a-ok' : 'alert a-warn'));
+  a.innerHTML = apres < 0
+    ? '<strong>Ton budget est dans le rouge (' + apres + ' \u20ac) !</strong> ' + (hasEp ? 'Tu avais une épargne de précaution, mais elle ne suffit pas ici.' : 'Si tu avais constitué une épargne de précaution, tu aurais pu y puiser.')
+    : '<strong>Solde après imprévu : ' + apres + ' \u20ac.</strong> ' + (hasEp ? 'Tu avais prévu une épargne de précaution — exactement pour ça qu\'elle sert !' : 'Tu t\'en sors, mais sans épargne un imprévu plus fort t\'aurait mis(e) dans le rouge.');
+  ea.appendChild(a);
+}
+
+// ═══════════════════════════════════════════════
+// S8 — DIALOGUE DÉCISION
+// ═══════════════════════════════════════════════
+function buildDial2() {
+  if (!G.event) return;
+  var ev = G.event;
+  var w = el('dial2Wrap'); w.innerHTML = '';
+  var scene = mk('div', 'dial-scene');
+  var narrD = mk('div', 'narr'); narrD.style.marginBottom = '1rem';
+  var ne = mk('div', 'narr-eye'); ne.textContent = 'Mise en situation';
+  var nt = mk('div', 'narr-text');
+  nt.innerHTML = 'Suite à <strong>' + ev.titre + '</strong>, tu dois prendre une décision. Comment tu gères cela ?';
+  narrD.appendChild(ne); narrD.appendChild(nt);
+
+  var title = mk('div'); title.style.cssText = 'font-size:13px;color:var(--text2);margin-bottom:.75rem;font-weight:500';
+  title.textContent = 'Choisis ta réaction :';
+
+  var choicesWrap = mk('div', 'ev-choices');
+  for (var i = 0; i < ev.decs.length; i++) {
+    (function(dec, idx) {
+      var d = mk('div', 'dial-choice');
+      var lbl = mk('div'); lbl.style.fontWeight = '600'; lbl.textContent = dec.txt;
+      var sub = mk('div'); sub.style.cssText = 'font-size:12px;color:var(--text2);margin-top:3px';
+      sub.textContent = dec.sub;
+      d.appendChild(lbl); d.appendChild(sub);
+      d.onclick = function() { chooseDial2(dec, idx); };
+      choicesWrap.appendChild(d);
+    })(ev.decs[i], i);
+  }
+  scene.appendChild(narrD); scene.appendChild(title); scene.appendChild(choicesWrap);
+  w.appendChild(scene);
+}
+
+function chooseDial2(dec, idx) {
+  if (G.dial2Choice !== null) return;
+  G.dial2Choice = idx;
+  var btns = document.querySelectorAll('#dial2Wrap .dial-choice');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.add(i === idx ? dec.cls : 'locked');
+
+  var cons = el('dial2Consequence');
+  cons.style.display = 'block';
+  cons.innerHTML = '';
+  var a = mk('div', 'alert ' + (dec.cls === 'ok' ? 'a-ok' : 'a-warn'));
+  a.innerHTML = '<strong>Ta décision :</strong> ' + dec.txt + '. Impact sur ton budget : <strong>' + (dec.impact === 0 ? '0 \u20ac' : dec.impact + ' \u20ac') + '</strong>.';
+  cons.appendChild(a);
+
+  // Question réflexion
+  var rq = mk('div', 'refl-q'); rq.style.marginTop = '1rem';
+  var h = mk('h4'); h.textContent = 'Question de réflexion';
+  var p2 = mk('p'); p2.textContent = G.event.q;
+  var ta = mk('textarea');
+  ta.placeholder = 'Ta réponse (minimum 15 mots)…';
+  ta.id = 'dial2ReflTa';
+  var wc = mk('div', 'r-wc'); wc.id = 'dial2ReflWc'; wc.textContent = '0/15 mots';
+  ta.oninput = function() {
+    var w2 = countWords(ta.value);
+    wc.textContent = w2 + '/15 mots';
+    wc.className = 'r-wc' + (w2 >= 15 ? ' ok' : '');
+    G.refl['evRefl'] = ta.value;
+    if (w2 >= 15) {
+      el('dial2Next').style.display = 'flex';
+      el('dial2Next').scrollIntoView({behavior: 'smooth'});
+    }
+  };
+  rq.appendChild(h); rq.appendChild(p2); rq.appendChild(ta); rq.appendChild(wc);
+  cons.appendChild(rq);
+}
+
+// ═══════════════════════════════════════════════
+// S10 — SIMULATEUR
+// ═══════════════════════════════════════════════
+function buildSim() {
+  el('simEp').oninput = updSim;
+  el('simDur').oninput = updSim;
+  el('simTaux').oninput = updSim;
+  updSim();
+
+  var w = el('simQWrap'); w.innerHTML = '';
+  for (var i = 0; i < SIM_QS.length; i++) {
+    (function(sq) {
+      var d = mk('div', 'refl-q'); d.style.marginTop = '1rem';
+      var h = mk('h4'); h.textContent = 'Question ' + (SIM_QS.indexOf(sq) + 1);
+      var p2 = mk('p'); p2.textContent = sq.q;
+
+      var ta = mk('textarea');
+      ta.placeholder = 'Ta réponse (minimum 15 mots)…';
+      ta.value = G.simQs[sq.id] || '';
+      ta.id = 'sqta' + sq.id;
+      var wc = mk('div', 'r-wc' + (countWords(G.simQs[sq.id] || '') >= 15 ? ' ok' : ''));
+      wc.id = 'sqwc' + sq.id;
+      wc.textContent = countWords(G.simQs[sq.id] || '') + '/15 mots';
+      ta.oninput = function() {
+        G.simQs[sq.id] = ta.value;
+        var w2 = countWords(ta.value);
+        wc.textContent = w2 + '/15 mots';
+        wc.className = 'r-wc' + (w2 >= 15 ? ' ok' : '');
+        updSimBtn();
+      };
+      d.appendChild(h); d.appendChild(p2); d.appendChild(ta); d.appendChild(wc);
+      w.appendChild(d);
+    })(SIM_QS[i]);
+  }
+  updSimBtn();
+}
+
+function updSim() {
+  var epEl = el('simEp'), durEl = el('simDur'), tauxEl = el('simTaux');
+  if (!epEl) return;
+  var ep = parseInt(epEl.value);
+  var dur = parseInt(durEl.value);
+  var taux = parseFloat(tauxEl.value);
+  el('simEpVal').textContent = ep + ' \u20ac';
+  el('simDurVal').textContent = dur + ' mois';
+  el('simTauxVal').textContent = taux.toFixed(1) + '%';
+  var tauxM = taux / 100 / 12;
+  var vals = [];
+  var total = 0;
+  for (var m = 0; m < dur; m++) { total = total * (1 + tauxM) + ep; vals.push(Math.round(total)); }
+  var interets = Math.round(total - ep * dur);
+  var depFixed = G.appart ? G.appart.loyer : 400;
+  var target = depFixed * 3;
+  var moisTarget = '>36';
+  var cumul = 0;
+  for (var m2 = 1; m2 <= 120; m2++) { cumul = cumul * (1 + tauxM) + ep; if (cumul >= target) { moisTarget = m2 + ' mois'; break; } }
+
+  var res = el('simResult'); res.innerHTML = '';
+  function rbox(lbl, val, color) {
+    var b = mk('div', 'sim-rbox');
+    var l = mk('div', 'sim-rlbl'); l.textContent = lbl;
+    var v = mk('div', 'sim-rval'); v.textContent = val; v.style.color = color;
+    b.appendChild(l); b.appendChild(v); return b;
+  }
+  res.appendChild(rbox('Total épargné', Math.round(total) + ' \u20ac', 'var(--green)'));
+  res.appendChild(rbox('Dont intérêts', '+' + interets + ' \u20ac', 'var(--purple)'));
+  res.appendChild(rbox('Matelas 3 mois dans', moisTarget, 'var(--blue)'));
+
+  var bars = el('simBars'); bars.innerHTML = '';
+  var axis = el('simAxis'); axis.innerHTML = '';
+  if (vals.length > 0) {
+    var maxV = vals[vals.length - 1];
+    var step = Math.max(1, Math.floor(dur / 8));
+    for (var k = 0; k < vals.length; k++) {
+      if ((k + 1) % step === 0 || k === vals.length - 1) {
+        var h = Math.max(4, Math.round(vals[k] / maxV * 110));
+        var bar = mk('div', 'sim-bar' + (k === vals.length - 1 ? ' last' : ''));
+        bar.style.height = h + 'px';
+        bars.appendChild(bar);
+        var lbl = mk('span'); lbl.textContent = 'M' + (k + 1);
+        axis.appendChild(lbl);
+      }
+    }
+  }
+}
+
+function updSimBtn() {
+  var ok = true;
+  for (var i = 0; i < SIM_QS.length; i++) {
+    if (countWords(G.simQs[SIM_QS[i].id] || '') < 15) { ok = false; break; }
+  }
+  el('btnP10').disabled = !ok;
+  var sa = el('simAlert'); sa.innerHTML = '';
+  var a = mk('div', ok ? 'alert a-ok' : 'alert a-warn');
+  a.textContent = ok ? 'Questions complétées ! Tu peux passer à la suite.' : 'Réponds aux 3 questions (minimum 15 mots chacune) pour continuer.';
+  sa.appendChild(a);
+  if (ok) {
+    var repWrap = el('simRepWrap');
+    if (repWrap && repWrap.innerHTML === '') {
+      for (var ri = 0; ri < SIM_QS.length; ri++) {
+        var rbox = mk('div', 'alert a-ok');
+        rbox.style.marginBottom = '.75rem';
+        var rq2 = SIM_QS[ri];
+        var rtit = mk('strong'); rtit.textContent = 'Question ' + (ri+1) + ' — Correction : ';
+        rbox.appendChild(rtit);
+        var rtxt = mk('span'); rtxt.textContent = rq2.rep;
+        rbox.appendChild(rtxt);
+        repWrap.appendChild(rbox);
+      }
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
+// S11 — JOURNAL
+// ═══════════════════════════════════════════════
+function buildJournal() {
+  var w = el('journalWrap'); w.innerHTML = '';
+  for (var i = 0; i < JOURNAL_QS.length; i++) {
+    (function(jq) {
+      var d = mk('div', 'jblock');
+      var h = mk('h3'); h.textContent = jq.titre;
+      var lbl = mk('div', 'jlbl'); lbl.textContent = jq.q;
+      var ta = mk('textarea');
+      ta.placeholder = 'Ta réponse (minimum 10 mots)…';
+      ta.value = G.journal[jq.id] || '';
+      ta.id = 'jta' + jq.id;
+      var wc = mk('div', 'j-wc' + (countWords(G.journal[jq.id] || '') >= 10 ? ' ok' : ''));
+      wc.id = 'jwc' + jq.id;
+      wc.textContent = countWords(G.journal[jq.id] || '') + '/10 mots';
+      ta.oninput = function() {
+        G.journal[jq.id] = ta.value;
+        var w2 = countWords(ta.value);
+        wc.textContent = w2 + '/10 mots';
+        wc.className = 'j-wc' + (w2 >= 10 ? ' ok' : '');
+        updJournal();
+      };
+      d.appendChild(h); d.appendChild(lbl); d.appendChild(ta); d.appendChild(wc);
+      w.appendChild(d);
+    })(JOURNAL_QS[i]);
+  }
+  updJournal();
+}
+
+function updJournal() {
+  var ok = true;
+  for (var i = 0; i < JOURNAL_QS.length; i++) {
+    if (countWords(G.journal[JOURNAL_QS[i].id] || '') < 10) { ok = false; break; }
+  }
+  el('btnP11').disabled = !ok;
+  var ja = el('journalAlert'); ja.innerHTML = '';
+  var a = mk('div', ok ? 'alert a-ok' : 'alert a-warn');
+  a.textContent = ok ? 'Journal complété ! Tu peux voir ton bilan final.' : 'Réponds aux 5 questions (minimum 10 mots chacune) pour voir ton bilan.';
+  ja.appendChild(a);
+}
+
+// ═══════════════════════════════════════════════
+// S12 — BILAN
+// ═══════════════════════════════════════════════
+function buildBilan() {
+  var tot = 0, ind = 0, utile = 0, sup = 0, tInd = 0, tUt = 0, tSup = 0;
+  for (var i = 0; i < DEPS.length; i++) {
+    if (G.deps[i] && G.deps[i].inclus) {
+      tot += DEPS[i].px;
+      if (G.deps[i].cat === 'ind') { ind++; tInd += DEPS[i].px; }
+      else if (G.deps[i].cat === 'utile') { utile++; tUt += DEPS[i].px; }
+      else { sup++; tSup += DEPS[i].px; }
+    }
+  }
+  var decImpact = 0;
+  if (G.event && G.dial2Choice !== null) decImpact = G.event.decs[G.dial2Choice].impact;
+  var em = G.event ? G.event.mont : 0;
+  var al = G.perso.sal - G.appart.loyer + G.bonus;
+  var solde = al - tot - em - decImpact;
+
+  // HERO
+  var hc, hi, ht, hd;
+  if (solde >= 150) { hc = 'ok'; hi = '🎉'; ht = 'Excellent budget !'; hd = 'Tu termines le mois avec ' + solde + ' €. Tu gères tes finances avec sérieux !'; }
+  else if (solde >= 0) { hc = 'warn'; hi = '⚠️'; ht = 'Budget à l\'équilibre — juste !'; hd = 'Il te reste ' + solde + ' €. Positif mais fragile. Un imprévu supplémentaire te mettrait dans le rouge.'; }
+  else { hc = 'err'; hi = '🚨'; ht = 'Budget déficitaire !'; hd = 'Ton budget est dans le rouge de ' + Math.abs(solde) + ' €. Il faut revoir tes dépenses.'; }
+
+  var hero = el('bilanHero'); hero.innerHTML = '';
+  var hbox = mk('div', 'bilan-hero ' + hc);
+  var hico = mk('div', 'bv-ico'); hico.textContent = hi;
+  var htxt = mk('div');
+  var htit = mk('div', 'bv-title'); htit.textContent = ht;
+  var hdesc = mk('div', 'bv-desc'); hdesc.textContent = hd;
+  htxt.appendChild(htit); htxt.appendChild(hdesc);
+  hbox.appendChild(hico); hbox.appendChild(htxt); hero.appendChild(hbox);
+
+  // TABLEAU
+  var rows = [
+    ['Salaire net mensuel', G.perso.sal + ' \u20ac', 'var(--text)'],
+    ['Coup de pouce (dialogue)', G.bonus > 0 ? '+' + G.bonus + ' \u20ac' : '—', 'var(--green)'],
+    ['Loyer — ' + G.appart.nom, '\u2212 ' + G.appart.loyer + ' \u20ac', 'var(--amber)'],
+    ['Dépenses courantes', '\u2212 ' + tot + ' \u20ac', 'var(--amber)'],
+    ['Événement imprévu', '\u2212 ' + em + ' \u20ac', 'var(--red)'],
+    ['Impact de ta décision', (decImpact <= 0 ? decImpact : '+' + decImpact) + ' \u20ac', decImpact < 0 ? 'var(--red)' : 'var(--green)'],
+    ['SOLDE FINAL', solde + ' \u20ac', solde >= 0 ? 'var(--green)' : 'var(--red)']
+  ];
+  var tbl = el('bilanTbl'); tbl.innerHTML = '';
+  for (var r = 0; r < rows.length; r++) {
+    var tr = mk('tr');
+    var td1 = mk('td'); td1.textContent = rows[r][0];
+    var td2 = mk('td'); td2.textContent = rows[r][1]; td2.style.color = rows[r][2];
+    tr.appendChild(td1); tr.appendChild(td2); tbl.appendChild(tr);
+  }
+
+  // BARRES
+  var lp = Math.round(G.appart.loyer / G.perso.sal * 100);
+  var dp = Math.round(tot / G.perso.sal * 100);
+  var ep2 = Math.max(0, Math.round(solde / G.perso.sal * 100));
+  var bb = el('bilanBars'); bb.innerHTML = '';
+  function addBar(lbl, pct, info, color, infoColor) {
+    var lr = mk('div', 'bar-row');
+    var sl = mk('span'); sl.textContent = lbl + ' (' + pct + '%)';
+    var sr = mk('span'); sr.textContent = info; sr.style.color = infoColor;
+    lr.appendChild(sl); lr.appendChild(sr); bb.appendChild(lr);
+    var bg = mk('div', 'pbar-bg');
+    var fill = mk('div', 'pbar-fill');
+    fill.style.width = Math.min(100, pct) + '%'; fill.style.background = color;
+    bg.appendChild(fill); bb.appendChild(bg);
+    bb.appendChild(mk('div')).style.height = '6px';
+  }
+  addBar('Loyer', lp, lp <= 35 ? '✓ règle 35% OK' : '✗ dépasse 35%', lp <= 35 ? 'var(--green)' : 'var(--red)', lp <= 35 ? 'var(--green)' : 'var(--red)');
+  addBar('Dépenses', dp, '', dp > 60 ? 'var(--red)' : dp > 40 ? 'var(--amber)' : 'var(--green)', 'var(--text3)');
+  addBar('Reste / épargne', ep2, ep2 >= 10 ? '✓ objectif 10%' : '✗ < 10%', ep2 >= 10 ? 'var(--green)' : 'var(--red)', ep2 >= 10 ? 'var(--green)' : 'var(--red)');
+
+  // CATS
+  var bc = el('bilanCats'); bc.innerHTML = '';
+  var cg = mk('div', 'sg3');
+  function sbox3(lbl, val, color) {
+    var b = mk('div', 'sbox');
+    var l = mk('div', 'slbl'); l.textContent = lbl;
+    var v = mk('div', 'sval'); v.textContent = val; v.style.color = color;
+    b.appendChild(l); b.appendChild(v); return b;
+  }
+  cg.appendChild(sbox3('Indispensables', ind + ' · ' + tInd + ' €', 'var(--green)'));
+  cg.appendChild(sbox3('Utiles', utile + ' · ' + tUt + ' €', 'var(--blue)'));
+  cg.appendChild(sbox3('Superflues', sup + ' · ' + tSup + ' €', 'var(--red)'));
+  bc.appendChild(cg);
+
+  // CONSEILS
+  var hasEp = G.deps[13] && G.deps[13].inclus;
+  var conseils = [
+    {ico: '📐', bg: 'var(--bl)', t: 'Règle des 35%', d: lp <= 35 ? 'Ton loyer (' + lp + '%) respecte la règle. Bonne base.' : 'Ton loyer (' + lp + '%) dépasse 35%. Cela comprime trop le reste.'},
+    {ico: '🏦', bg: hasEp ? 'var(--gl)' : 'var(--rl)', t: 'Épargne de précaution', d: hasEp ? 'Tu avais prévu une épargne de précaution. Excellent réflexe !' : 'Tu n\'avais pas prévu d\'épargne. L\'imprévu t\'a fragilisé(e). À mettre en place dès le 1er du mois.'},
+    {ico: '⚖️', bg: 'var(--al)', t: 'Règle 50/30/20', d: 'Idéal sur ' + G.perso.sal + ' € : besoins ' + Math.round(G.perso.sal * .5) + ' € · envies ' + Math.round(G.perso.sal * .3) + ' € · épargne ' + Math.round(G.perso.sal * .2) + ' €.'},
+    {ico: '🎯', bg: 'var(--pl)', t: 'Ton dialogue initial', d: G.bonus > 0 ? 'Ta réponse au dialogue t\'a rapporté +' + G.bonus + ' €. Ton approche de l\'épargne est dans le bon sens.' : 'Ta réponse n\'a pas convaincu. Essaie d\'épargner d\'abord, dépenser ensuite.'}
+  ];
+  var con = el('bilanConseils'); con.innerHTML = '';
+  for (var ci = 0; ci < conseils.length; ci++) {
+    var cit = mk('div', 'citem');
+    var ico2 = mk('div', 'cico'); ico2.style.background = conseils[ci].bg; ico2.textContent = conseils[ci].ico;
+    var ctxt = mk('div');
+    var ct2 = mk('div', 'ct'); ct2.textContent = conseils[ci].t;
+    var cd2 = mk('div', 'cd'); cd2.textContent = conseils[ci].d;
+    ctxt.appendChild(ct2); ctxt.appendChild(cd2);
+    cit.appendChild(ico2); cit.appendChild(ctxt); con.appendChild(cit);
+  }
+
+  // OBJECTIFS
+  var objs = [
+    {t: 'Solde cible', v: '≥ ' + Math.round(G.perso.sal * .1) + ' €', d: '10% du salaire à conserver'},
+    {t: 'Épargne mensuelle', v: '50 € min', d: 'Virement auto dès la paie'},
+    {t: 'Matelas 3 mois', v: '~' + Math.ceil(G.perso.sal * .9 * 3 / 50) + ' mois', d: 'En épargnant 50 €/mois'},
+    {t: 'Dépenses superflues', v: tSup + ' €', d: 'À réduire en priorité'}
+  ];
+  var ob = el('bilanObj'); ob.innerHTML = '';
+  for (var oi = 0; oi < objs.length; oi++) {
+    var ob2 = mk('div', 'obj-b');
+    var ol = mk('div', 'obj-lbl'); ol.textContent = objs[oi].t;
+    var ov = mk('div', 'obj-val'); ov.textContent = objs[oi].v;
+    var od = mk('div', 'obj-desc'); od.textContent = objs[oi].d;
+    ob2.appendChild(ol); ob2.appendChild(ov); ob2.appendChild(od); ob.appendChild(ob2);
+  }
+
+  // SCORE
+  var sc = el('bilanScore'); sc.innerHTML = '';
+  var tot2 = G.q1Score + G.q2Score;
+  var max2 = QUIZ1.length + QUIZ2.length;
+  var pct2 = Math.round(tot2 / max2 * 100);
+  var sg = mk('div', 'sg2');
+  function sbox4(lbl, val, color) {
+    var b = mk('div', 'sbox');
+    var l = mk('div', 'slbl'); l.textContent = lbl;
+    var v = mk('div', 'sval'); v.textContent = val; v.style.color = color;
+    b.appendChild(l); b.appendChild(v); return b;
+  }
+  sg.appendChild(sbox4('Quiz notions', G.q1Score + '/' + QUIZ1.length, G.q1Score >= 4 ? 'var(--green)' : 'var(--amber)'));
+  sg.appendChild(sbox4('Quiz imprévus', G.q2Score + '/' + QUIZ2.length, G.q2Score >= 3 ? 'var(--green)' : 'var(--amber)'));
+  sc.appendChild(sg);
+  var sa = mk('div', 'alert ' + (pct2 >= 75 ? 'a-ok' : pct2 >= 50 ? 'a-warn' : 'a-err'));
+  sa.style.marginTop = '.75rem';
+  sa.innerHTML = 'Score global : <strong>' + tot2 + '/' + max2 + ' (' + pct2 + '%)</strong> — ' +
+    (pct2 >= 75 ? 'Excellent niveau !' : pct2 >= 50 ? 'Bonnes bases, quelques notions à consolider.' : 'Des notions importantes à retravailler.');
+  sc.appendChild(sa);
+
+  // JOURNAL
+  var jEntries = JOURNAL_QS.filter(function(jq) { return G.journal[jq.id] && G.journal[jq.id].trim().length > 0; });
+  if (jEntries.length > 0) {
+    el('bilanJournal').style.display = 'block';
+    var jc = el('bilanJContent'); jc.innerHTML = '';
+    for (var ji = 0; ji < jEntries.length; ji++) {
+      (function(jq) {
+        var wrap = mk('div'); wrap.style.cssText = 'margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)';
+        var lbl = mk('div'); lbl.style.cssText = 'font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px';
+        lbl.textContent = jq.titre;
+        var txt = mk('div'); txt.style.cssText = 'font-size:13px;color:var(--text2);line-height:1.75;padding:10px 12px;background:var(--bg);border-radius:8px';
+        txt.textContent = G.journal[jq.id];
+        wrap.appendChild(lbl); wrap.appendChild(txt); jc.appendChild(wrap);
+      })(jEntries[ji]);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
+// INIT — Brancher tous les boutons
+// ═══════════════════════════════════════════════
+window.onload = function() {
+  // Bouton accueil
+  el('btnStart').onclick = function() { go(1); };
+
+  // S1
+  buildPersos();
+  el('btnP1').onclick = function() { go(2); };
+
+  // S2
+  el('btnP2').onclick = function() { go(3); };
+
+  // S3
+  el('btnBack3').onclick = function() { go(2); };
+  el('btnP3').onclick = function() { go(4); };
+
+  // S4
+  el('btnBack4').onclick = function() { go(3); };
+  el('btnP4').onclick = function() { go(5); };
+
+  // S5
+  el('btnBack5').onclick = function() { go(4); };
+  el('btnP5').onclick = function() { go(6); };
+
+  // S6
+  el('btnP6').onclick = function() { go(7); };
+
+  // S7
+  el('btnDraw').onclick = function() { drawEvent(); };
+  el('btnP7').onclick = function() { go(8); };
+
+  // S8
+  el('btnP8').onclick = function() { go(9); };
+
+  // S9
+  el('btnP9').onclick = function() { go(10); };
+
+  // S10
+  el('btnP10').onclick = function() { go(11); };
+
+  // S11
+  el('btnBack11').onclick = function() { go(10); };
+  el('btnP11').onclick = function() { go(12); };
+
+  // S12
+  el('btnPrint').onclick = function() { window.print(); };
+};
+</script>
+</body>
+</html>
